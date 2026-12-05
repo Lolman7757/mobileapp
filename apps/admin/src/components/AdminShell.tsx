@@ -22,6 +22,7 @@ async function resolveAuth(session: Session | null): Promise<AuthState> {
 const NAV = [
   { href: "/", label: "Обзор" },
   { href: "/coaches", label: "Тренеры" },
+  { href: "/trainings", label: "Тренировки" },
   { href: "/users", label: "Пользователи" },
 ];
 
