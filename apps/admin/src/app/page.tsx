@@ -12,6 +12,8 @@ type Stats = {
   coaches_approved: number;
   blocked: number;
   new_users_7d: number;
+  trainings_upcoming: number;
+  trainings_hidden: number;
 };
 
 const CARDS: { key: keyof Stats; label: string; href?: string }[] = [
@@ -20,6 +22,8 @@ const CARDS: { key: keyof Stats; label: string; href?: string }[] = [
   { key: "coaches", label: "Всего тренеров" },
   { key: "clients", label: "Игроки" },
   { key: "new_users_7d", label: "Новые за 7 дней" },
+  { key: "trainings_upcoming", label: "Предстоящие тренировки", href: "/trainings" },
+  { key: "trainings_hidden", label: "Скрытые тренировки", href: "/trainings" },
   { key: "blocked", label: "Заблокированы", href: "/users" },
 ];
 

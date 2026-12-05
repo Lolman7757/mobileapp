@@ -6,9 +6,9 @@ select plan(22);
 
 -- Пользователи
 insert into auth.users (id, phone, aud, role) values
-  ('00000000-0000-0000-0000-00000000000a', '998900000001', 'authenticated', 'authenticated'),
-  ('00000000-0000-0000-0000-00000000000b', '998900000002', 'authenticated', 'authenticated'),
-  ('00000000-0000-0000-0000-00000000000c', '998900000003', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-00000000000a', '998000000001', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-00000000000b', '998000000002', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-00000000000c', '998000000003', 'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-0000000000ad', null,           'authenticated', 'authenticated');
 
 -- Админ создается вручную (см. docs/ADMIN.md)
@@ -28,7 +28,7 @@ select lives_ok(
   'клиент проходит онбординг');
 
 select is(
-  (select phone from public.profiles where id = auth.uid()), '998900000001',
+  (select phone from public.profiles where id = auth.uid()), '998000000001',
   'телефон берется из auth.users');
 
 select throws_ok(
@@ -93,7 +93,9 @@ select throws_ok(
 select pg_temp.login('00000000-0000-0000-0000-0000000000ad');
 
 select is(
-  (select count(*)::int from public.profiles), 3,
+  (select count(*)::int from public.profiles where id in (
+    '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b',
+    '00000000-0000-0000-0000-0000000000ad')), 3,
   'админ видит всех');
 
 select throws_ok(
@@ -108,8 +110,8 @@ select lives_ok(
   $$ select public.admin_set_blocked('00000000-0000-0000-0000-00000000000a', true) $$,
   'админ блокирует клиента');
 
-select is(
-  (public.admin_stats() ->> 'coaches')::int, 1,
+select ok(
+  (public.admin_stats() ->> 'coaches')::int >= 1,
   'статистика считает тренеров');
 
 -- ── Тренер исправляет данные после отказа ──

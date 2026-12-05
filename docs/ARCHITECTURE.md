@@ -8,7 +8,7 @@
 |---|---|---|
 | Мобильное приложение | **Expo SDK 58 (React Native) + TypeScript**, Expo Router | Одна кодовая база iOS/Android, сборки и OTA-обновления через EAS, без Mac для Android |
 | UI | Свои компоненты на `StyleSheet` (`apps/mobile/src/ui`), иконки `@expo/vector-icons` | Без лишних зависимостей, всё работает в Expo Go |
-| Данные на клиенте | supabase-js; TanStack Query добавим на этапе 2–3, когда появятся списки | Кэш, повторные запросы |
+| Данные на клиенте | supabase-js + TanStack Query (`src/lib/*-api.ts`) | Кэш, повторные запросы, инвалидация после изменений |
 | Формы | zod-схемы в `packages/shared` (те же ограничения, что в БД) | Одна схема валидации для мобильного и админки |
 | Локализация | i18next, файлы `uz.json`, `ru.json` | |
 | Бэкенд | **Supabase**: Postgres, Auth, Storage, Edge Functions, RLS | Не пишем свой сервер, бизнес-правила в SQL-функциях |
@@ -16,7 +16,7 @@
 | Push | Expo Notifications (FCM/APNs) | |
 | Фоновые задачи | pg_cron + Edge Functions (напоминания, смена статуса на `completed`) | |
 | Админ-панель | **Next.js 16** (веб), клиентское приложение на том же Supabase, деплой на Vercel | Права проверяет БД (`is_admin()` в RLS и RPC), поэтому серверная часть не нужна |
-| Карты | Ссылка «открыть в Яндекс/Google Картах» + выбор точки на карте при создании места | Встроенная карта в ленте — не для MVP |
+| Карты | Ссылка «Открыть на карте» (Яндекс Карты по координатам или адресу); координаты места — по геолокации тренера (expo-location) | Встроенная карта и выбор точки — после MVP |
 | Ошибки / аналитика | Sentry, PostHog (или Amplitude) | |
 
 ### Оценка исходного предложения (Expo + Supabase + веб-админка)
@@ -48,7 +48,8 @@ docs/            ТЗ, план, архитектура
 src/app/_layout.tsx      корень: SessionProvider + Stack.Protected по состоянию сессии
 src/app/(auth)/          welcome → phone → verify      (нет сессии)
 src/app/(onboarding)/    role → profile-setup → coach-setup   (есть сессия, нет профиля)
-src/app/(app)/           вкладки: главная, профиль     (есть профиль)
+src/app/(app)/(tabs)/    вкладки: главная/расписание, создать (тренер), профиль
+src/app/(app)/training/[id]/   карточка тренировки и редактирование
 src/app/blocked.tsx      аккаунт заблокирован
 src/lib/                 supabase, сессия, i18n, загрузка файлов
 src/ui/                  компоненты интерфейса
@@ -62,7 +63,7 @@ src/locales/             uz.json, ru.json
 2. **RLS на каждой таблице** с первого дня. Новая таблица без политик не проходит ревью.
 3. **Схема только через миграции** в `supabase/migrations`, никаких правок в Studio на проде.
 4. **Типы из БД**: `supabase gen types` → `packages/shared`. Не писать типы таблиц вручную.
-5. **Время**: в БД `timestamptz` (UTC), на экране `Asia/Tashkent`.
+5. **Время**: в БД `timestamptz` (UTC), на экране `Asia/Tashkent`. Пересчет через `tashkentParts` / `tashkentToIso` из `packages/shared` (фиксированный UTC+5, без Intl).
 6. **Деньги**: целые сумы, `integer`.
 7. **Тексты**: только через i18n-ключи.
 
