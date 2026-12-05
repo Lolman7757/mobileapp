@@ -1,0 +1,22 @@
+{
+  "name": "mashq",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "mobile": "pnpm --filter mobile start",
+    "admin": "pnpm --filter admin dev",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript --local > packages/shared/src/database.types.ts && prettier --write packages/shared/src/database.types.ts"
+  },
+  "devDependencies": {
+    "supabase": "2.122.1",
+    "prettier": "3.8.1"
+  }
+}

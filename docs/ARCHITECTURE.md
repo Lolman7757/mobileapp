@@ -6,16 +6,16 @@
 
 | Слой | Выбор | Почему |
 |---|---|---|
-| Мобильное приложение | **Expo (React Native) + TypeScript**, Expo Router | Одна кодовая база iOS/Android, сборки и OTA-обновления через EAS, без Mac для Android |
-| UI | Tamagui или NativeWind (решаем на этапе 1) + свой небольшой набор компонентов | Быстро, единый стиль |
-| Данные на клиенте | TanStack Query + supabase-js | Кэш, повторные запросы, оффлайн-устойчивость |
-| Формы | react-hook-form + zod | Одна схема валидации для форм и API |
+| Мобильное приложение | **Expo SDK 58 (React Native) + TypeScript**, Expo Router | Одна кодовая база iOS/Android, сборки и OTA-обновления через EAS, без Mac для Android |
+| UI | Свои компоненты на `StyleSheet` (`apps/mobile/src/ui`), иконки `@expo/vector-icons` | Без лишних зависимостей, всё работает в Expo Go |
+| Данные на клиенте | supabase-js; TanStack Query добавим на этапе 2–3, когда появятся списки | Кэш, повторные запросы |
+| Формы | zod-схемы в `packages/shared` (те же ограничения, что в БД) | Одна схема валидации для мобильного и админки |
 | Локализация | i18next, файлы `uz.json`, `ru.json` | |
 | Бэкенд | **Supabase**: Postgres, Auth, Storage, Edge Functions, RLS | Не пишем свой сервер, бизнес-правила в SQL-функциях |
 | SMS | Supabase Phone Auth + **Send SMS Hook** → Edge Function → **Eskiz.uz** (резерв: Playmobile) | Twilio дорогой и хуже доставляет в UZ; Eskiz — локальный шлюз |
 | Push | Expo Notifications (FCM/APNs) | |
 | Фоновые задачи | pg_cron + Edge Functions (напоминания, смена статуса на `completed`) | |
-| Админ-панель | **Next.js** (веб) на том же Supabase, деплой на Vercel | Админу нужен компьютер и таблицы, мобильная админка не нужна |
+| Админ-панель | **Next.js 16** (веб), клиентское приложение на том же Supabase, деплой на Vercel | Права проверяет БД (`is_admin()` в RLS и RPC), поэтому серверная часть не нужна |
 | Карты | Ссылка «открыть в Яндекс/Google Картах» + выбор точки на карте при создании места | Встроенная карта в ленте — не для MVP |
 | Ошибки / аналитика | Sentry, PostHog (или Amplitude) | |
 
@@ -41,7 +41,20 @@ supabase/
 docs/            ТЗ, план, архитектура
 ```
 
-Менеджер пакетов: pnpm workspaces.
+Менеджер пакетов: pnpm workspaces с `nodeLinker: hoisted` (так рекомендует Expo).
+
+### Мобильное приложение: навигация
+```
+src/app/_layout.tsx      корень: SessionProvider + Stack.Protected по состоянию сессии
+src/app/(auth)/          welcome → phone → verify      (нет сессии)
+src/app/(onboarding)/    role → profile-setup → coach-setup   (есть сессия, нет профиля)
+src/app/(app)/           вкладки: главная, профиль     (есть профиль)
+src/app/blocked.tsx      аккаунт заблокирован
+src/lib/                 supabase, сессия, i18n, загрузка файлов
+src/ui/                  компоненты интерфейса
+src/locales/             uz.json, ru.json
+```
+Экран выбирается автоматически по состоянию: после входа или онбординга навигатор сам переключает группу, вручную редиректить не нужно.
 
 ## Принципы
 
@@ -68,5 +81,7 @@ docs/            ТЗ, план, архитектура
 - Ветки: `feature/<кратко>`, `fix/<кратко>`; PR в `main`, squash merge.
 - Коммиты: Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
 - Линт/формат: ESLint + Prettier, `tsc --noEmit` в CI (GitHub Actions).
-- Тесты: SQL-тесты бизнес-правил (pgTAP) обязательны для функций записи/отмены; unit-тесты для утилит; e2e (Maestro) для ключевых сценариев на этапе 4.
+- Тесты: SQL-тесты бизнес-правил и RLS (pgTAP, `supabase/tests`) обязательны для каждой новой таблицы и RPC; unit-тесты для утилит; e2e (Maestro) для ключевых сценариев на этапе 4.
+- Пакеты Expo ставить через `npx expo install`, чтобы версии совпадали с SDK.
+- ESLint закреплен на 9.x: eslint-plugin-react пока не работает с ESLint 10.
 - Нейминг БД: `snake_case`, таблицы во множественном числе.

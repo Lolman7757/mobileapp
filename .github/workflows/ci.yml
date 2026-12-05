@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apps:
+    name: Типы, линт, сборка
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @repo/shared test
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - name: Сборка админки
+        run: pnpm --filter admin build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+          NEXT_TELEMETRY_DISABLED: 1
+      - name: Сборка мобильного бандла (Android)
+        working-directory: apps/mobile
+        run: npx expo export --platform android --output-dir /tmp/expo-export
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+          CI: 1
+
+  database:
+    name: Миграции и тесты БД
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+      - name: Секреты для локального Supabase
+        run: |
+          echo "SEND_SMS_HOOK_SECRETS=v1,whsec_$(openssl rand -base64 32)" >> supabase/.env
+          echo "SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN=placeholder" >> supabase/.env
+      - run: supabase start -x studio,imgproxy,mailpit,logflare,vector,realtime,supavisor,edge-runtime
+      - run: supabase test db
+      - name: Сгенерированные типы совпадают с миграциями
+        run: |
+          supabase gen types typescript --local > /tmp/types.ts
+          npx -y prettier@3.8.1 /tmp/types.ts > /tmp/types.formatted.ts
+          diff -u packages/shared/src/database.types.ts /tmp/types.formatted.ts
