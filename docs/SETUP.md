@@ -3,15 +3,24 @@
 ## 1. Проект Supabase в облаке
 
 1. Создайте проект на [supabase.com](https://supabase.com) (регион: Frankfurt, ближайший к Ташкенту).
-2. Примените миграции из репозитория:
+2. Подключите GitHub (рекомендуется): Project Settings → Integrations → GitHub → репозиторий `Lolman7757/mobileapp`, Working directory `.`, включить **Deploy to production**, ветка `main`.
+   При каждом мердже в `main` Supabase сам применит новые миграции и задеплоит функции `send-sms` и `send-push` (они объявлены в `supabase/config.toml`).
+   Настройки Auth, хуки и секреты из репозитория **не** переносятся: их задают в панели (шаги 2–5 ниже).
+
+   Без интеграции то же самое делает CLI:
    ```bash
    pnpm exec supabase login
    pnpm exec supabase link --project-ref <ref из URL проекта>
    pnpm exec supabase db push
    ```
+   Не смешивайте способы. Если миграции один раз вставили вручную через SQL Editor, история миграций пуста, и интеграция попробует применить их заново и упадет. Тогда сначала: `pnpm exec supabase migration repair --status applied <версии>`.
 3. Скопируйте в `.env` мобильного приложения и `.env.local` админки:
    - Project URL → `EXPO_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL`
    - Publishable key (Settings → API Keys) → `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+
+4. Запуск в Expo Go с облачной базой: в `apps/mobile/.env` две строки выше, затем из `apps/mobile` выполните `npx expo start` и отсканируйте QR в Expo Go. Телефон и компьютер могут быть в разных сетях: облако доступно отовсюду. Для входа нужен шаг 2 (тестовые номера).
+
+Если проверка **Supabase Preview** в GitHub красная, миграции не применились: откройте ее, там текст ошибки.
 
 > Напоминание: до публичного запуска нужно решить вопрос хранения персональных данных в Узбекистане, см. [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -25,12 +34,13 @@ Authentication → Sign In / Providers → **Phone**:
 ## 3. SMS через Eskiz.uz
 
 1. Заключите договор с [Eskiz](https://eskiz.uz), зарегистрируйте имя отправителя и шаблон текста. Текст в функции: `Mashq: kirish kodi 123456. Код для входа: 123456` — шаблон в Eskiz должен ему соответствовать (меняется в `supabase/functions/send-sms/index.ts`).
-2. Задеплойте функцию: `pnpm exec supabase functions deploy send-sms --no-verify-jwt`
+2. Функция `send-sms` деплоится сама при мердже в `main` (интеграция GitHub). Без интеграции: `pnpm exec supabase functions deploy send-sms --no-verify-jwt --use-api`.
 3. Authentication → Hooks → **Send SMS hook** → тип HTTPS, URL `https://<ref>.supabase.co/functions/v1/send-sms`. Нажмите Generate secret.
-4. Сохраните секреты функции:
+4. Сохраните секреты функции в Edge Functions → Secrets (или через CLI):
    ```bash
    pnpm exec supabase secrets set SEND_SMS_HOOK_SECRETS="v1,whsec_..." ESKIZ_EMAIL=... ESKIZ_PASSWORD=... ESKIZ_FROM=<имя отправителя>
    ```
+   `SEND_SMS_HOOK_SECRETS` нужен сразу, `ESKIZ_*` — когда будет договор.
 Пока `ESKIZ_EMAIL` не задан, функция не отправляет SMS и пишет код в логи (Edge Functions → send-sms → Logs).
 
 ## 4. Первый администратор
@@ -52,11 +62,7 @@ Authentication → Sign In / Providers → **Phone**:
 ### Сервер
 
 1. Придумайте длинный случайный секрет (например, `openssl rand -hex 32` или любой генератор паролей на 40+ символов).
-2. Задеплойте функцию и сохраните секрет:
-   ```bash
-   pnpm exec supabase functions deploy send-push --no-verify-jwt
-   pnpm exec supabase secrets set PUSH_CRON_SECRET=<секрет>
-   ```
+2. Функция `send-push` деплоится сама при мердже в `main` (без интеграции: `pnpm exec supabase functions deploy send-push --no-verify-jwt --use-api`). Секрет сохраните в Edge Functions → Secrets под именем `PUSH_CRON_SECRET` (или `pnpm exec supabase secrets set PUSH_CRON_SECRET=<секрет>`).
 3. SQL Editor (тот же секрет, адрес проекта без `/` в конце):
    ```sql
    select vault.create_secret('https://<ref>.supabase.co', 'project_url');
@@ -95,7 +101,7 @@ Authentication → Sign In / Providers → **Phone**:
 
 Нужен Docker Desktop.
 ```bash
-cp supabase/.env.example supabase/.env   # впишите любой секрет вида v1,whsec_<base64>
+cp supabase/.env.example supabase/.env
 pnpm db:start                            # выведет URL и ключи для .env
 pnpm db:reset                            # пересоздать БД из миграций
 pnpm db:test                             # тесты правил доступа
