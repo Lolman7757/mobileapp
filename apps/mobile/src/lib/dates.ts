@@ -19,3 +19,13 @@ export function dateChipLabel(date: string): [string, string] {
   const p = tashkentParts(`${date}T12:00:00+05:00`);
   return [list('dates.weekdaysShort')[p.weekday], `${p.day} ${list('dates.monthsShort')[p.month]}`];
 }
+
+/** Группирует по дню в Ташкенте, сохраняя порядок. */
+export function groupByDay<T extends { starts_at: string }>(items: readonly T[]): [string, T[]][] {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const date = tashkentParts(item.starts_at).date;
+    groups.set(date, [...(groups.get(date) ?? []), item]);
+  }
+  return [...groups.entries()];
+}

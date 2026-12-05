@@ -9,6 +9,7 @@ export default function AppLayout() {
       <Stack.Screen name="coach-edit" />
       <Stack.Screen name="training/[id]/index" />
       <Stack.Screen name="training/[id]/edit" />
+      <Stack.Screen name="coach/[id]" />
     </Stack>
   );
 }

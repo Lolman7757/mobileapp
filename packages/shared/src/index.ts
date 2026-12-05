@@ -14,6 +14,7 @@ export type AppLocale = PublicSchema['Enums']['app_locale'];
 export * from './money.ts';
 export * from './time.ts';
 export * from './training.ts';
+export * from './booking.ts';
 
 export type Venue = PublicSchema['Tables']['venues']['Row'];
 export type Training = PublicSchema['Tables']['trainings']['Row'];

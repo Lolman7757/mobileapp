@@ -13,6 +13,14 @@ export function errorText(error: MaybeError): string {
   if (message.includes('not_editable') || message.includes('not_cancellable')) return i18n.t('errors.notEditable');
   if (message.includes('coach_not_approved')) return i18n.t('errors.coachNotApproved');
   if (message.includes('starts_in_past')) return i18n.t('errors.startsInPast');
+  if (message.includes('already_booked')) return i18n.t('errors.alreadyBooked');
+  if (message.includes('training_full')) return i18n.t('errors.trainingFull');
+  if (message.includes('cancel_deadline_passed')) return i18n.t('errors.cancelDeadlinePassed');
+  if (message.includes('booking_not_active')) return i18n.t('errors.bookingNotActive');
+  if (message.includes('not_bookable') || message.includes('not_found')) return i18n.t('errors.notBookable');
+  if (message.includes('own_training')) return i18n.t('errors.ownTraining');
+  if (message.includes('has_bookings')) return i18n.t('errors.hasBookings');
+  if (message.includes('capacity_below_booked')) return i18n.t('errors.capacityBelowBooked');
   if (message.includes('Network request failed') || message.includes('Failed to fetch')) {
     return i18n.t('errors.network');
   }

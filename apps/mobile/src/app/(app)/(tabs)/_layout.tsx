@@ -11,14 +11,26 @@ export default function TabsLayout() {
   const isCoach = profile?.role === 'coach';
 
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary }}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+      }}>
       <Tabs.Screen
         name="index"
         options={{
-          title: isCoach ? t('tabs.schedule') : t('tabs.home'),
+          title: isCoach ? t('tabs.schedule') : t('tabs.feed'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name={isCoach ? 'calendar-outline' : 'football-outline'} color={color as string} size={size} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="bookings"
+        options={{
+          title: t('tabs.bookings'),
+          href: isCoach ? null : undefined,
+          tabBarIcon: ({ color, size }) => <Ionicons name="bookmark-outline" color={color as string} size={size} />,
         }}
       />
       <Tabs.Screen

@@ -47,7 +47,7 @@ export function useMyTrainings(coachId: string) {
       const since = new Date(Date.now() - 3 * 3600_000).toISOString();
       const { data, error } = await supabase
         .from('trainings')
-        .select('*, venue:venues(*)')
+        .select('*, booked_count, venue:venues(*)')
         .eq('coach_id', coachId)
         .gte('starts_at', since)
         .order('starts_at');
@@ -57,13 +57,14 @@ export function useMyTrainings(coachId: string) {
   });
 }
 
-export function useTraining(id: string) {
+export function useTraining(id: string, options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: keys.training(id),
+    enabled: options.enabled ?? true,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('trainings')
-        .select('*, venue:venues(*)')
+        .select('*, booked_count, venue:venues(*)')
         .eq('id', id)
         .single();
       if (error) throw error;
@@ -113,7 +114,10 @@ export function useUpdateTraining(id: string) {
   const invalidate = useInvalidateTrainings();
   return useMutation({
     mutationFn: async (input: TrainingInput) => {
-      const { data, error } = await supabase.rpc('update_training', { p_id: id, ...rpcArgs(input) });
+      const { data, error } = await supabase.rpc('update_training', {
+        p_id: id,
+        ...rpcArgs(input),
+      });
       if (error) throw error;
       return data;
     },

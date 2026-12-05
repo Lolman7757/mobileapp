@@ -34,6 +34,65 @@ export type Database = {
   };
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          key: string;
+          value: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          key: string;
+          value: NonNullable<Json>;
+        };
+        Update: {
+          key?: string;
+          value?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
+      bookings: {
+        Row: {
+          cancelled_at: string | null;
+          client_id: string;
+          created_at: string;
+          id: string;
+          status: Database["public"]["Enums"]["booking_status"];
+          training_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cancelled_at?: string | null;
+          client_id: string;
+          created_at?: string;
+          id?: string;
+          status?: Database["public"]["Enums"]["booking_status"];
+          training_id: string;
+        };
+        Update: {
+          cancelled_at?: string | null;
+          client_id?: string;
+          created_at?: string;
+          id?: string;
+          status?: Database["public"]["Enums"]["booking_status"];
+          training_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "bookings_client_id_fkey";
+            columns: ["client_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "bookings_training_id_fkey";
+            columns: ["training_id"];
+            isOneToOne: false;
+            referencedRelation: "trainings";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       coach_profiles: {
         Row: {
           bio: string;
@@ -154,8 +213,9 @@ export type Database = {
           type: Database["public"]["Enums"]["training_type"];
           updated_at: string;
           venue_id: string;
+          booked_count: number | null;
         };
-        ComputedFields: never;
+        ComputedFields: "booked_count";
         Insert: {
           age_group: Database["public"]["Enums"]["age_group"];
           age_max: number;
@@ -347,9 +407,64 @@ export type Database = {
         Returns: undefined;
       };
       assert_own_venue: { Args: { p_venue_id: string }; Returns: undefined };
+      book_training: {
+        Args: { p_training_id: string };
+        Returns: {
+          cancelled_at: string | null;
+          client_id: string;
+          created_at: string;
+          id: string;
+          status: Database["public"]["Enums"]["booking_status"];
+          training_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "bookings";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      booked_count: {
+        Args: {
+          t: Omit<
+            Database["public"]["Tables"]["trainings"]["Row"],
+            Database["public"]["Tables"]["trainings"]["ComputedFields"]
+          >;
+        };
+        Returns: number;
+      };
+      cancel_booking: {
+        Args: { p_booking_id: string };
+        Returns: {
+          cancelled_at: string | null;
+          client_id: string;
+          created_at: string;
+          id: string;
+          status: Database["public"]["Enums"]["booking_status"];
+          training_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "bookings";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       cancel_training: {
         Args: { p_id: string; p_reason: string; p_whole_series?: boolean };
         Returns: number;
+      };
+      coach_public_profile: {
+        Args: { p_coach_id: string };
+        Returns: {
+          avatar_url: string;
+          bio: string;
+          districts: string[];
+          experience_years: number;
+          first_name: string;
+          id: string;
+          last_name: string;
+        }[];
       };
       complete_onboarding: {
         Args: {
@@ -431,9 +546,87 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_blocked: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_coach: { Args: Record<PropertyKey, never>; Returns: boolean };
+      list_trainings: {
+        Args: {
+          p_age_group?: Database["public"]["Enums"]["age_group"];
+          p_coach_id?: string;
+          p_date?: string;
+          p_district?: string;
+          p_id?: string;
+          p_level?: Database["public"]["Enums"]["training_level"];
+          p_limit?: number;
+          p_max_price?: number;
+          p_offset?: number;
+        };
+        Returns: {
+          age_group: Database["public"]["Enums"]["age_group"];
+          age_max: number;
+          age_min: number;
+          cancel_reason: string;
+          capacity: number;
+          coach_avatar_url: string;
+          coach_first_name: string;
+          coach_id: string;
+          coach_last_name: string;
+          description: string;
+          duration_min: number;
+          id: string;
+          level: Database["public"]["Enums"]["training_level"];
+          my_booking_id: string;
+          price_uzs: number;
+          series_id: string;
+          spots_left: number;
+          starts_at: string;
+          status: Database["public"]["Enums"]["training_status"];
+          title: string;
+          type: Database["public"]["Enums"]["training_type"];
+          venue_address: string;
+          venue_district: string;
+          venue_lat: number;
+          venue_lng: number;
+          venue_name: string;
+        }[];
+      };
+      my_bookings: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          booked_at: string;
+          booking_id: string;
+          booking_status: Database["public"]["Enums"]["booking_status"];
+          cancel_reason: string;
+          coach_first_name: string;
+          coach_last_name: string;
+          duration_min: number;
+          price_uzs: number;
+          starts_at: string;
+          title: string;
+          training_id: string;
+          training_status: Database["public"]["Enums"]["training_status"];
+          venue_address: string;
+          venue_district: string;
+          venue_name: string;
+        }[];
+      };
+      setting_int: {
+        Args: { p_default: number; p_key: string };
+        Returns: number;
+      };
       tashkent_districts: {
         Args: Record<PropertyKey, never>;
         Returns: string[];
+      };
+      training_attendees: {
+        Args: { p_training_id: string };
+        Returns: {
+          avatar_url: string;
+          booked_at: string;
+          booking_id: string;
+          client_id: string;
+          first_name: string;
+          last_name: string;
+          phone: string;
+          status: Database["public"]["Enums"]["booking_status"];
+        }[];
       };
       update_training: {
         Args: {
@@ -484,6 +677,12 @@ export type Database = {
     Enums: {
       age_group: "kids" | "adults";
       app_locale: "uz" | "ru";
+      booking_status:
+        | "booked"
+        | "cancelled_by_client"
+        | "cancelled_by_coach"
+        | "attended"
+        | "no_show";
       coach_status: "pending" | "approved" | "rejected";
       training_level: "beginner" | "amateur" | "advanced";
       training_status: "published" | "cancelled" | "completed";
@@ -624,6 +823,13 @@ export const Constants = {
     Enums: {
       age_group: ["kids", "adults"],
       app_locale: ["uz", "ru"],
+      booking_status: [
+        "booked",
+        "cancelled_by_client",
+        "cancelled_by_coach",
+        "attended",
+        "no_show",
+      ],
       coach_status: ["pending", "approved", "rejected"],
       training_level: ["beginner", "amateur", "advanced"],
       training_status: ["published", "cancelled", "completed"],
