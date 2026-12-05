@@ -14,3 +14,8 @@ export * from './DateStrip';
 export * from './TrainingCard';
 export * from './TrainingForm';
 export * from './VenueForm';
+export * from './Avatar';
+export * from './Badge';
+export * from './BookingCard';
+export * from './FeedCard';
+export * from './TrainingInfo';

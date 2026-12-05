@@ -30,7 +30,17 @@ export function TrainingCard({ training, onPress }: { training: TrainingWithVenu
           {training.venue?.name ?? ''}
         </Text>
         <View style={styles.meta}>
-          <Meta icon="people-outline" text={t('training.spots', { count: training.capacity })} />
+          <Meta
+            icon="people-outline"
+            text={
+              training.booked_count == null
+                ? t('training.spots', { count: training.capacity })
+                : t('training.booked', {
+                    booked: training.booked_count,
+                    capacity: training.capacity,
+                  })
+            }
+          />
           <Meta
             icon="cash-outline"
             text={training.price_uzs ? formatPrice(training.price_uzs, currentLocale()) : t('common.free')}

@@ -5,13 +5,30 @@ import { dateChipLabel } from '@/lib/dates';
 import { Text } from './Text';
 import { colors, radius, spacing } from './theme';
 
-type Props = { label: string; dates: string[]; value: string | null; onChange: (date: string) => void };
+type Props = {
+  label?: string;
+  dates: string[];
+  value: string | null;
+  onChange: (date: string) => void;
+  /** Если задано, первым идет чип «все даты» (value = null). */
+  allLabel?: string;
+  onClear?: () => void;
+};
 
-export function DateStrip({ label, dates, value, onChange }: Props) {
+export function DateStrip({ label, dates, value, onChange, allLabel, onClear }: Props) {
   return (
     <View style={styles.wrap}>
-      <Text variant="label">{label}</Text>
+      {label ? <Text variant="label">{label}</Text> : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+        {allLabel && onClear ? (
+          <Pressable
+            accessibilityRole="radio"
+            accessibilityState={{ selected: value === null }}
+            onPress={onClear}
+            style={[styles.item, styles.all, value === null && styles.selected]}>
+            <Text style={[styles.day, value === null && styles.textSelected]}>{allLabel}</Text>
+          </Pressable>
+        ) : null}
         {dates.map((date) => {
           const [weekday, day] = dateChipLabel(date);
           const selected = date === value;
@@ -44,6 +61,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
   },
+  all: { justifyContent: 'center' },
   selected: { backgroundColor: colors.primary, borderColor: colors.primary },
   weekday: { fontSize: 12, color: colors.textMuted },
   day: { fontSize: 14, fontWeight: '600' },

@@ -60,8 +60,6 @@
     "submit": "Tekshiruvga yuborish"
   },
   "home": {
-    "greeting": "Salom, {{name}}!",
-    "clientSoon": "Tez orada bu yerda yaqin atrofdagi mashg'ulotlar paydo bo'ladi.",
     "coachPending": "Anketa tekshirilmoqda",
     "coachPendingHint": "Odatda 1 ish kunigacha davom etadi. Tasdiqlangandan so'ng mashg'ulot joylashtira olasiz.",
     "coachRejected": "Anketa rad etildi",
@@ -73,7 +71,9 @@
     "home": "Asosiy",
     "profile": "Profil",
     "schedule": "Jadval",
-    "create": "Yaratish"
+    "create": "Yaratish",
+    "feed": "Mashg'ulotlar",
+    "bookings": "Yozilishlarim"
   },
   "profile": {
     "title": "Profil",
@@ -104,7 +104,15 @@
     "loadProfile": "Profilni yuklab bo'lmadi.",
     "notEditable": "Bu mashg'ulotni endi o'zgartirib bo'lmaydi.",
     "coachNotApproved": "Murabbiy anketasi hali tasdiqlanmagan.",
-    "startsInPast": "Boshlanish vaqti o'tib ketgan."
+    "startsInPast": "Boshlanish vaqti o'tib ketgan.",
+    "alreadyBooked": "Siz bu mashg'ulotga allaqachon yozilgansiz.",
+    "trainingFull": "Bo'sh joy qolmadi.",
+    "cancelDeadlinePassed": "Endi bekor qilib bo'lmaydi: boshlanishiga oz qoldi.",
+    "bookingNotActive": "Bu yozilish allaqachon bekor qilingan.",
+    "notBookable": "Bu mashg'ulotga hozir yozilib bo'lmaydi.",
+    "ownTraining": "O'z mashg'ulotingizga yozilib bo'lmaydi.",
+    "hasBookings": "Mashg'ulotga yozilganlar bor: vaqt, davomiylik va joyni o'zgartirib bo'lmaydi.",
+    "capacityBelowBooked": "Joylar soni yozilganlardan kam bo'lishi mumkin emas."
   },
   "dates": {
     "weekdaysShort": [
@@ -179,7 +187,8 @@
       "completed": "O'tgan"
     },
     "series": "Har hafta takrorlanadi",
-    "hidden": "Moderator tomonidan yashirilgan"
+    "hidden": "Moderator tomonidan yashirilgan",
+    "booked": "Band: {{capacity}} tadan {{booked}}"
   },
   "schedule": {
     "title": "Mening mashg'ulotlarim",
@@ -218,7 +227,8 @@
     "publish": "Joylashtirish",
     "save": "O'zgarishlarni saqlash",
     "published": "Joylashtirilgan mashg'ulotlar: {{count}}",
-    "checkFields": "Qizil bilan belgilangan maydonlarni tekshiring"
+    "checkFields": "Qizil bilan belgilangan maydonlarni tekshiring",
+    "bookedHint": "Yozilganlar: {{count}}. Vaqt, davomiylik va joyni o'zgartirib bo'lmaydi, joylar soni yozilganlardan kam bo'lmasligi kerak. Ko'chirish uchun mashg'ulotni bekor qilib, yangisini yarating."
   },
   "venue": {
     "name": "Joy nomi",
@@ -241,6 +251,71 @@
     "cancelConfirm": "Bekor qilish",
     "cancelled": "Bekor qilingan mashg'ulotlar: {{count}}",
     "cancelledReason": "Sabab: {{reason}}",
-    "attendeesSoon": "Yozilganlar ro'yxati keyingi yangilanishda paydo bo'ladi."
+    "cancelWarning": "Yozilganlar: {{count}}. Barcha yozilishlar bekor qilinadi, o'yinchilar sababni ko'radi."
+  },
+  "feed": {
+    "title": "Mashg'ulotlar",
+    "allDates": "Hammasi",
+    "filters": "Filtrlar",
+    "filtersCount": "Filtrlar: {{count}}",
+    "reset": "Tozalash",
+    "any": "Hammasi",
+    "price": "Narx",
+    "priceUpTo": "{{amount}} gacha",
+    "empty": "Hech narsa topilmadi",
+    "emptyFiltered": "Boshqa sanani tanlang yoki filtrlarni tozalang.",
+    "emptyHint": "Murabbiylar hali mashg'ulot e'lon qilmagan. Keyinroq qarang.",
+    "more": "Yana ko'rsatish",
+    "full": "Joy qolmagan",
+    "spotsLeft": "Bo'sh joy: {{count}}"
+  },
+  "booking": {
+    "booked": "Siz yozilgansiz",
+    "success": "Tayyor, siz yozildingiz!",
+    "bookedHint": "Boshlanishidan 10 daqiqa oldin keling. To'lov murabbiyga joyida.",
+    "book": "Yozilish",
+    "confirmTitle": "Yozilishni tasdiqlang",
+    "confirmPrice": "Joyida to'lov: {{price}}",
+    "confirm": "Tasdiqlash",
+    "cancel": "Yozilishni bekor qilish",
+    "cancelQuestion": "Yozilishni bekor qilasizmi? Joy boshqalarga bo'shaydi.",
+    "cancelConfirm": "Ha, bekor qilish",
+    "cancelRule": "Yozilishni boshlanishidan kamida {{hours}} soat oldin bekor qilish mumkin.",
+    "cancelClosed": "Endi bekor qilib bo'lmaydi: boshlanishiga {{hours}} soatdan kam qoldi.",
+    "unavailable": "Mashg'ulot mavjud emas.",
+    "cancelledByCoach": "Murabbiy mashg'ulotni bekor qildi",
+    "finished": "Mashg'ulot allaqachon o'tgan",
+    "coachProfile": "Murabbiy profili",
+    "spotsOf": "{{capacity}} tadan {{left}} ta joy bo'sh",
+    "payOnSite": "To'lov murabbiyga joyida",
+    "status": {
+      "cancelledByCoach": "Murabbiy bekor qildi",
+      "cancelledByClient": "Siz bekor qildingiz",
+      "attended": "Qatnashdingiz",
+      "noShow": "Kelmadingiz",
+      "finished": "O'tdi"
+    }
+  },
+  "myBookings": {
+    "title": "Yozilishlarim",
+    "upcoming": "Kelgusi",
+    "past": "O'tganlar",
+    "emptyUpcoming": "Siz hali hech qayerga yozilmagansiz.",
+    "emptyPast": "Bu yerda o'tgan mashg'ulotlar paydo bo'ladi.",
+    "find": "Mashg'ulot topish"
+  },
+  "coachPublic": {
+    "unavailable": "Murabbiy profili mavjud emas.",
+    "experience": "Tajriba: {{count}} yil",
+    "districts": "Tumanlar",
+    "about": "Murabbiy haqida",
+    "upcoming": "Yaqin mashg'ulotlar",
+    "noTrainings": "Hozircha rejalashtirilgan mashg'ulotlar yo'q."
+  },
+  "attendees": {
+    "title": "Yozilganlar: {{count}}",
+    "empty": "Hali hech kim yozilmagan.",
+    "cancelled": "Yozilishni bekor qilganlar: {{count}}",
+    "callHint": "Qo'ng'iroq qilish uchun o'yinchini bosing."
   }
 }
