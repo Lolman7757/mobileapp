@@ -1,8 +1,11 @@
 import { Stack } from 'expo-router';
 
+import { usePushNotifications } from '@/lib/push';
+
 export const unstable_settings = { initialRouteName: '(tabs)' };
 
 export default function AppLayout() {
+  usePushNotifications();
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" />

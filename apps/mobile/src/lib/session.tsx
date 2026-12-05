@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { createContext, use, useCallback, useEffect, useState, type PropsWithChildren } from 'react';
 
 import { setLocale } from '@/lib/i18n';
+import { unregisterPush } from '@/lib/push';
 import { queryClient } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
 
@@ -92,6 +93,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
   );
 
   const signOut = useCallback(async () => {
+    // Пока сессия жива, отвязываем устройство, иначе push продолжат приходить этому пользователю.
+    await unregisterPush().catch(() => {});
     await supabase.auth.signOut();
     // Данные прошлого пользователя не должны попасть к следующему.
     queryClient.clear();

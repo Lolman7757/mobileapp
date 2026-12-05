@@ -8,6 +8,7 @@ export type TrainingWithVenue = Training & { venue: Venue | null };
 const keys = {
   venues: (coachId: string) => ['venues', coachId] as const,
   myTrainings: (coachId: string) => ['trainings', 'coach', coachId] as const,
+  myPastTrainings: (coachId: string) => ['trainings', 'coach', coachId, 'past'] as const,
   training: (id: string) => ['trainings', 'one', id] as const,
 };
 
@@ -51,6 +52,26 @@ export function useMyTrainings(coachId: string) {
         .eq('coach_id', coachId)
         .gte('starts_at', since)
         .order('starts_at');
+      if (error) throw error;
+      return data as TrainingWithVenue[];
+    },
+  });
+}
+
+/** Прошедшие тренировки тренера за 2 недели, новые сверху: для отметки посещаемости. */
+export function useMyPastTrainings(coachId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: keys.myPastTrainings(coachId),
+    enabled,
+    queryFn: async () => {
+      const now = Date.now();
+      const { data, error } = await supabase
+        .from('trainings')
+        .select('*, booked_count, venue:venues(*)')
+        .eq('coach_id', coachId)
+        .lt('starts_at', new Date(now).toISOString())
+        .gte('starts_at', new Date(now - 14 * 86400_000).toISOString())
+        .order('starts_at', { ascending: false });
       if (error) throw error;
       return data as TrainingWithVenue[];
     },

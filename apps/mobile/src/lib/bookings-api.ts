@@ -176,3 +176,20 @@ export function useCancelBooking() {
     onSettled: invalidate,
   });
 }
+
+/** Тренер отмечает «пришел / не пришел». */
+export function useMarkAttendance(trainingId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ bookingId, attended }: { bookingId: string; attended: boolean }) => {
+      const { data, error } = await supabase.rpc('mark_attendance', { p_booking_id: bookingId, p_attended: attended });
+      if (error) throw error;
+      return data;
+    },
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: keys.attendees(trainingId) }),
+        client.invalidateQueries({ queryKey: ['trainings'] }),
+      ]),
+  });
+}

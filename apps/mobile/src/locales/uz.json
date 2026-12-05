@@ -112,7 +112,8 @@
     "notBookable": "Bu mashg'ulotga hozir yozilib bo'lmaydi.",
     "ownTraining": "O'z mashg'ulotingizga yozilib bo'lmaydi.",
     "hasBookings": "Mashg'ulotga yozilganlar bor: vaqt, davomiylik va joyni o'zgartirib bo'lmaydi.",
-    "capacityBelowBooked": "Joylar soni yozilganlardan kam bo'lishi mumkin emas."
+    "capacityBelowBooked": "Joylar soni yozilganlardan kam bo'lishi mumkin emas.",
+    "attendanceClosed": "Davomatni endi belgilab bo'lmaydi."
   },
   "dates": {
     "weekdaysShort": [
@@ -194,7 +195,11 @@
     "title": "Mening mashg'ulotlarim",
     "empty": "Hozircha rejalashtirilgan mashg'ulotlar yo'q",
     "create": "Mashg'ulot yaratish",
-    "notApproved": "Anketa tasdiqlangandan so'ng mashg'ulot joylashtirish ochiladi."
+    "notApproved": "Anketa tasdiqlangandan so'ng mashg'ulot joylashtirish ochiladi.",
+    "upcoming": "Kelgusi",
+    "past": "O'tganlar",
+    "emptyPast": "So'nggi ikki haftada mashg'ulotlar bo'lmagan.",
+    "unmarked": "Belgilanmagan: {{count}}"
   },
   "form": {
     "createTitle": "Yangi mashg'ulot",
@@ -316,6 +321,11 @@
     "title": "Yozilganlar: {{count}}",
     "empty": "Hali hech kim yozilmagan.",
     "cancelled": "Yozilishni bekor qilganlar: {{count}}",
-    "callHint": "Qo'ng'iroq qilish uchun o'yinchini bosing."
+    "callHint": "Qo'ng'iroq qilish uchun o'yinchini bosing.",
+    "markHint": "Kim kelganini belgilang. Belgilanmagan: {{count}}. Mashg'ulotdan keyin 48 soat ichida belgilash mumkin.",
+    "allMarked": "Davomat belgilandi.",
+    "attended": "Keldi",
+    "noShow": "Kelmadi",
+    "call": "Qo'ng'iroq qilish: {{name}}"
   }
 }
