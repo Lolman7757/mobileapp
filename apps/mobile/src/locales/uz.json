@@ -1,0 +1,96 @@
+{
+  "common": {
+    "continue": "Davom etish",
+    "back": "Orqaga",
+    "save": "Saqlash",
+    "retry": "Qayta urinish",
+    "optional": "ixtiyoriy"
+  },
+  "welcome": {
+    "title": "Uyingiz yonidagi futbol mashg'ulotlari",
+    "subtitle": "Toshkentdagi murabbiylarni toping va bir necha bosishda yoziling",
+    "language": "Til",
+    "start": "Boshlash"
+  },
+  "phone": {
+    "title": "Telefon raqamingiz",
+    "subtitle": "Kirish uchun SMS kod yuboramiz",
+    "label": "Telefon",
+    "invalid": "Raqamning 9 ta raqamini kiriting",
+    "send": "Kod olish"
+  },
+  "verify": {
+    "title": "Kodni kiriting",
+    "subtitle": "Kod {{phone}} raqamiga yuborildi",
+    "label": "SMS kod",
+    "submit": "Kirish",
+    "resendIn": "{{seconds}} soniyadan keyin qayta yuborish",
+    "resend": "Kodni qayta yuborish",
+    "changeNumber": "Raqamni o'zgartirish"
+  },
+  "onboarding": {
+    "step": "{{total}} qadamdan {{current}}-qadam",
+    "roleTitle": "Siz kimsiz?",
+    "roleClient": "Men o'yinchiman",
+    "roleClientHint": "O'zim yoki farzandim uchun mashg'ulot qidiryapman",
+    "roleCoach": "Men murabbiyman",
+    "roleCoachHint": "O'z mashg'ulotlarimni joylashtirmoqchiman",
+    "profileTitle": "O'zingiz haqingizda",
+    "photo": "Rasm qo'shish",
+    "firstName": "Ism",
+    "lastName": "Familiya",
+    "nameInvalid": "1 dan 50 tagacha belgi",
+    "finish": "Tayyor",
+    "coachTitle": "Murabbiy ma'lumotlari",
+    "coachSubtitle": "Anketani tekshirib, mashg'ulot joylashtirishni ochamiz",
+    "experience": "Murabbiylik tajribasi, yil",
+    "experienceInvalid": "0 dan 60 gacha son",
+    "bio": "O'zingiz haqingizda",
+    "bioPlaceholder": "Kim bilan ishlaysiz, yondashuvingiz, yutuqlaringiz",
+    "bioInvalid": "10 dan 1000 tagacha belgi",
+    "districts": "Mashg'ulot o'tkazadigan tumanlaringiz",
+    "districtsInvalid": "Kamida bitta tumanni tanlang",
+    "certificate": "Litsenziya yoki sertifikat",
+    "certificateAdd": "Rasm biriktirish",
+    "certificateAdded": "Rasm biriktirildi",
+    "submit": "Tekshiruvga yuborish"
+  },
+  "home": {
+    "greeting": "Salom, {{name}}!",
+    "clientSoon": "Tez orada bu yerda yaqin atrofdagi mashg'ulotlar paydo bo'ladi.",
+    "coachPending": "Anketa tekshirilmoqda",
+    "coachPendingHint": "Odatda 1 ish kunigacha davom etadi. Tasdiqlangandan so'ng mashg'ulot joylashtira olasiz.",
+    "coachRejected": "Anketa rad etildi",
+    "coachRejectedHint": "Sabab: {{reason}}. Profildagi ma'lumotlarni tuzating, anketa qayta tekshiruvga yuboriladi.",
+    "coachApproved": "Anketa tasdiqlandi",
+    "coachApprovedHint": "Mashg'ulot joylashtirish keyingi yangilanishda paydo bo'ladi."
+  },
+  "tabs": {
+    "home": "Asosiy",
+    "profile": "Profil"
+  },
+  "profile": {
+    "title": "Profil",
+    "phone": "Telefon",
+    "role": "Rol",
+    "roles": { "client": "O'yinchi", "coach": "Murabbiy", "admin": "Administrator" },
+    "language": "Til",
+    "editCoach": "Murabbiy ma'lumotlari",
+    "saved": "Saqlandi",
+    "signOut": "Chiqish"
+  },
+  "blocked": {
+    "title": "Akkaunt bloklangan",
+    "subtitle": "Agar bu xato bo'lsa, qo'llab-quvvatlash xizmatiga yozing."
+  },
+  "errors": {
+    "generic": "Nimadir xato ketdi. Qayta urinib ko'ring.",
+    "network": "Internet aloqasi yo'q.",
+    "wrongCode": "Kod noto'g'ri yoki eskirgan.",
+    "tooMany": "Juda ko'p urinish. Bir daqiqa kuting.",
+    "smsFailed": "SMS yuborib bo'lmadi. Keyinroq urinib ko'ring.",
+    "alreadyOnboarded": "Profil allaqachon yaratilgan.",
+    "photoPermission": "Rasm tanlash uchun galereyaga ruxsat kerak.",
+    "loadProfile": "Profilni yuklab bo'lmadi."
+  }
+}
