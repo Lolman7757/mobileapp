@@ -1,4 +1,4 @@
-# Настройка Supabase, SMS и админки
+# Настройка Supabase, SMS, push и админки
 
 ## 1. Проект Supabase в облаке
 
@@ -45,6 +45,52 @@ Authentication → Sign In / Providers → **Phone**:
 
 Стать админом через приложение нельзя: роль `admin` выдается только так.
 
+## 5. Push-уведомления
+
+Как работает: события (запись, отмена, напоминание, решение по анкете) попадают в очередь `public.notifications`. Раз в минуту `pg_cron` запускает `run_minutely_jobs()`. Она ставит напоминания за 2 часа, переводит прошедшие тренировки в `completed` и, если очередь не пуста, вызывает функцию `send-push`. Функция отправляет уведомления через Expo Push API на языке получателя.
+
+### Сервер
+
+1. Придумайте длинный случайный секрет (например, `openssl rand -hex 32` или любой генератор паролей на 40+ символов).
+2. Задеплойте функцию и сохраните секрет:
+   ```bash
+   pnpm exec supabase functions deploy send-push --no-verify-jwt
+   pnpm exec supabase secrets set PUSH_CRON_SECRET=<секрет>
+   ```
+3. SQL Editor (тот же секрет, адрес проекта без `/` в конце):
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co', 'project_url');
+   select vault.create_secret('<секрет>', 'push_cron_secret');
+   ```
+4. Проверка: Integrations → Cron → задача `mashq-minutely` выполняется каждую минуту; Edge Functions → send-push → Logs.
+
+Пока секретов в Vault нет, уведомления копятся в очереди и не отправляются, остальное работает.
+
+### Приложение
+
+В Expo Go на Android push не работают (с SDK 53), нужна своя сборка.
+
+1. Аккаунт на [expo.dev](https://expo.dev), затем в `apps/mobile`:
+   ```bash
+   npm i -g eas-cli
+   eas login
+   eas init        # пропишет extra.eas.projectId в app.json, закоммитьте это изменение
+   ```
+2. **Android (FCM)**:
+   - В [Firebase Console](https://console.firebase.google.com) создайте проект и добавьте Android-приложение с package `uz.mashq.app`.
+   - Скачайте `google-services.json` в `apps/mobile/` и добавьте в `app.json` → `android`: `"googleServicesFile": "./google-services.json"`.
+   - Firebase → Project settings → Service accounts → Generate new private key. Загрузите этот JSON: `eas credentials` → Android → Google Service Account → FCM V1.
+3. Адрес и ключ облачного Supabase для сборки (файл `.env` в сборку не попадает):
+   ```bash
+   eas env:set --environment preview --visibility plaintext --name EXPO_PUBLIC_SUPABASE_URL --value https://<ref>.supabase.co
+   eas env:set --environment preview --visibility plaintext --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value <publishable key>
+   ```
+4. Тестовая сборка: `eas build -p android --profile preview`. EAS даст ссылку на APK, установите его на телефон.
+5. **iOS** — после покупки Apple Developer: `eas build -p ios`, ключ APNs EAS создаст сам.
+6. Если в настройках проекта Expo включена защита отправки (Access token), сохраните токен: `pnpm exec supabase secrets set EXPO_ACCESS_TOKEN=<токен>`.
+
+Проверка: войдите в APK, разрешите уведомления. В таблице `push_tokens` появится строка. Запишитесь на тренировку этого тренера с другого аккаунта, тренеру придет push.
+
 ## Локальный Supabase (по желанию)
 
 Нужен Docker Desktop.
@@ -56,3 +102,9 @@ pnpm db:test                             # тесты правил доступ�
 pnpm db:types                            # обновить типы после изменения схемы
 ```
 Тестовые номера уже прописаны в `supabase/config.toml`. Чтобы телефон с Expo Go видел локальный Supabase, в `EXPO_PUBLIC_SUPABASE_URL` укажите IP компьютера в локальной сети вместо `127.0.0.1`.
+
+Push локально: в `supabase/.env` задайте `PUSH_CRON_SECRET` (и `EXPO_PUSH_URL`, если нужна заглушка вместо Expo), перезапустите `pnpm db:start` и выполните в базе:
+```sql
+select vault.create_secret('http://kong:8000', 'project_url');
+select vault.create_secret('<PUSH_CRON_SECRET>', 'push_cron_secret');
+```
