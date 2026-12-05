@@ -55,5 +55,5 @@ jobs:
       - name: Сгенерированные типы совпадают с миграциями
         run: |
           supabase gen types typescript --local > /tmp/types.ts
-          npx -y prettier@3 /tmp/types.ts > /tmp/types.formatted.ts
+          npx -y prettier@3.8.1 /tmp/types.ts > /tmp/types.formatted.ts
           diff -u packages/shared/src/database.types.ts /tmp/types.formatted.ts

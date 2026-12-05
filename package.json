@@ -13,9 +13,10 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript --local > packages/shared/src/database.types.ts && npx -y prettier@3 --write packages/shared/src/database.types.ts"
+    "db:types": "supabase gen types typescript --local > packages/shared/src/database.types.ts && prettier --write packages/shared/src/database.types.ts"
   },
   "devDependencies": {
-    "supabase": "2.122.1"
+    "supabase": "2.122.1",
+    "prettier": "3.8.1"
   }
 }
