@@ -10,6 +10,9 @@ export function errorText(error: MaybeError): string {
   if (code.startsWith('over_') || error?.status === 429) return i18n.t('errors.tooMany');
   if (code === 'sms_send_failed' || code === 'hook_timeout') return i18n.t('errors.smsFailed');
   if (message.includes('already_onboarded')) return i18n.t('errors.alreadyOnboarded');
+  if (message.includes('not_editable') || message.includes('not_cancellable')) return i18n.t('errors.notEditable');
+  if (message.includes('coach_not_approved')) return i18n.t('errors.coachNotApproved');
+  if (message.includes('starts_in_past')) return i18n.t('errors.startsInPast');
   if (message.includes('Network request failed') || message.includes('Failed to fetch')) {
     return i18n.t('errors.network');
   }

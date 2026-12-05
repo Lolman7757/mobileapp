@@ -1,0 +1,138 @@
+import { tashkentToIso, type Training, type TrainingInput, type Venue, type VenueInput } from '@repo/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { supabase } from '@/lib/supabase';
+
+export type TrainingWithVenue = Training & { venue: Venue | null };
+
+const keys = {
+  venues: (coachId: string) => ['venues', coachId] as const,
+  myTrainings: (coachId: string) => ['trainings', 'coach', coachId] as const,
+  training: (id: string) => ['trainings', 'one', id] as const,
+};
+
+export function useMyVenues(coachId: string) {
+  return useQuery({
+    queryKey: keys.venues(coachId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('venues')
+        .select('*')
+        .eq('coach_id', coachId)
+        .eq('is_archived', false)
+        .order('created_at');
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useCreateVenue(coachId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: VenueInput) => {
+      const { data, error } = await supabase.from('venues').insert(input).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.venues(coachId) }),
+  });
+}
+
+/** Тренировки тренера: предстоящие и начавшиеся за последние 3 часа. */
+export function useMyTrainings(coachId: string) {
+  return useQuery({
+    queryKey: keys.myTrainings(coachId),
+    queryFn: async () => {
+      const since = new Date(Date.now() - 3 * 3600_000).toISOString();
+      const { data, error } = await supabase
+        .from('trainings')
+        .select('*, venue:venues(*)')
+        .eq('coach_id', coachId)
+        .gte('starts_at', since)
+        .order('starts_at');
+      if (error) throw error;
+      return data as TrainingWithVenue[];
+    },
+  });
+}
+
+export function useTraining(id: string) {
+  return useQuery({
+    queryKey: keys.training(id),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('trainings')
+        .select('*, venue:venues(*)')
+        .eq('id', id)
+        .single();
+      if (error) throw error;
+      return data as TrainingWithVenue;
+    },
+  });
+}
+
+function rpcArgs(input: TrainingInput) {
+  return {
+    p_venue_id: input.venueId,
+    p_title: input.title,
+    p_type: input.type,
+    p_level: input.level,
+    p_age_group: input.ageGroup,
+    p_age_min: input.ageMin,
+    p_age_max: input.ageMax,
+    p_starts_at: tashkentToIso(input.date, input.time),
+    p_duration_min: input.durationMin,
+    p_capacity: input.capacity,
+    p_price_uzs: input.priceUzs,
+    p_description: input.description,
+  };
+}
+
+function useInvalidateTrainings() {
+  const client = useQueryClient();
+  return () => client.invalidateQueries({ queryKey: ['trainings'] });
+}
+
+export function useCreateTraining() {
+  const invalidate = useInvalidateTrainings();
+  return useMutation({
+    mutationFn: async (input: TrainingInput) => {
+      const { data, error } = await supabase.rpc('create_training', {
+        ...rpcArgs(input),
+        p_repeat_weeks: input.repeatWeeks,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateTraining(id: string) {
+  const invalidate = useInvalidateTrainings();
+  return useMutation({
+    mutationFn: async (input: TrainingInput) => {
+      const { data, error } = await supabase.rpc('update_training', { p_id: id, ...rpcArgs(input) });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useCancelTraining(id: string) {
+  const invalidate = useInvalidateTrainings();
+  return useMutation({
+    mutationFn: async ({ reason, wholeSeries }: { reason: string; wholeSeries: boolean }) => {
+      const { data, error } = await supabase.rpc('cancel_training', {
+        p_id: id,
+        p_reason: reason,
+        p_whole_series: wholeSeries,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: invalidate,
+  });
+}

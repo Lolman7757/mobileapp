@@ -4,7 +4,11 @@
     "back": "Orqaga",
     "save": "Saqlash",
     "retry": "Qayta urinish",
-    "optional": "ixtiyoriy"
+    "optional": "ixtiyoriy",
+    "cancel": "Bekor qilish",
+    "free": "Bepul",
+    "yes": "Ha",
+    "no": "Yo'q"
   },
   "welcome": {
     "title": "Uyingiz yonidagi futbol mashg'ulotlari",
@@ -63,17 +67,23 @@
     "coachRejected": "Anketa rad etildi",
     "coachRejectedHint": "Sabab: {{reason}}. Profildagi ma'lumotlarni tuzating, anketa qayta tekshiruvga yuboriladi.",
     "coachApproved": "Anketa tasdiqlandi",
-    "coachApprovedHint": "Mashg'ulot joylashtirish keyingi yangilanishda paydo bo'ladi."
+    "coachApprovedHint": "Mashg'ulotlarni «Yaratish» bo'limida yarating."
   },
   "tabs": {
     "home": "Asosiy",
-    "profile": "Profil"
+    "profile": "Profil",
+    "schedule": "Jadval",
+    "create": "Yaratish"
   },
   "profile": {
     "title": "Profil",
     "phone": "Telefon",
     "role": "Rol",
-    "roles": { "client": "O'yinchi", "coach": "Murabbiy", "admin": "Administrator" },
+    "roles": {
+      "client": "O'yinchi",
+      "coach": "Murabbiy",
+      "admin": "Administrator"
+    },
     "language": "Til",
     "editCoach": "Murabbiy ma'lumotlari",
     "saved": "Saqlandi",
@@ -91,6 +101,146 @@
     "smsFailed": "SMS yuborib bo'lmadi. Keyinroq urinib ko'ring.",
     "alreadyOnboarded": "Profil allaqachon yaratilgan.",
     "photoPermission": "Rasm tanlash uchun galereyaga ruxsat kerak.",
-    "loadProfile": "Profilni yuklab bo'lmadi."
+    "loadProfile": "Profilni yuklab bo'lmadi.",
+    "notEditable": "Bu mashg'ulotni endi o'zgartirib bo'lmaydi.",
+    "coachNotApproved": "Murabbiy anketasi hali tasdiqlanmagan.",
+    "startsInPast": "Boshlanish vaqti o'tib ketgan."
+  },
+  "dates": {
+    "weekdaysShort": [
+      "Ya",
+      "Du",
+      "Se",
+      "Ch",
+      "Pa",
+      "Ju",
+      "Sh"
+    ],
+    "weekdays": [
+      "yakshanba",
+      "dushanba",
+      "seshanba",
+      "chorshanba",
+      "payshanba",
+      "juma",
+      "shanba"
+    ],
+    "months": [
+      "yanvar",
+      "fevral",
+      "mart",
+      "aprel",
+      "may",
+      "iyun",
+      "iyul",
+      "avgust",
+      "sentabr",
+      "oktabr",
+      "noyabr",
+      "dekabr"
+    ],
+    "monthsShort": [
+      "yan",
+      "fev",
+      "mar",
+      "apr",
+      "may",
+      "iyn",
+      "iyl",
+      "avg",
+      "sen",
+      "okt",
+      "noy",
+      "dek"
+    ],
+    "today": "Bugun",
+    "tomorrow": "Ertaga"
+  },
+  "training": {
+    "type": {
+      "group": "Guruh",
+      "individual": "Individual"
+    },
+    "level": {
+      "beginner": "Boshlovchi",
+      "amateur": "Havaskor",
+      "advanced": "Ilg'or"
+    },
+    "ageGroup": {
+      "kids": "Bolalar",
+      "adults": "Kattalar"
+    },
+    "ages": "{{min}}–{{max}} yosh",
+    "spots": "{{count}} joy",
+    "minutes": "{{count}} daq",
+    "status": {
+      "published": "Joylashtirilgan",
+      "cancelled": "Bekor qilingan",
+      "completed": "O'tgan"
+    },
+    "series": "Har hafta takrorlanadi",
+    "hidden": "Moderator tomonidan yashirilgan"
+  },
+  "schedule": {
+    "title": "Mening mashg'ulotlarim",
+    "empty": "Hozircha rejalashtirilgan mashg'ulotlar yo'q",
+    "create": "Mashg'ulot yaratish",
+    "notApproved": "Anketa tasdiqlangandan so'ng mashg'ulot joylashtirish ochiladi."
+  },
+  "form": {
+    "createTitle": "Yangi mashg'ulot",
+    "editTitle": "Tahrirlash",
+    "title": "Nomi",
+    "titlePlaceholder": "Masalan: 8–10 yoshli bolalar uchun texnika",
+    "titleInvalid": "3 dan 80 tagacha belgi",
+    "type": "Format",
+    "level": "Daraja",
+    "ageGroup": "Yosh",
+    "ageMin": "Yoshdan",
+    "ageMax": "Yoshgacha",
+    "agesInvalid": "Yosh 4 dan 80 gacha, «dan» «gacha»dan katta bo'lmasin",
+    "date": "Sana",
+    "time": "Boshlanishi",
+    "duration": "Davomiyligi",
+    "capacity": "Joylar soni",
+    "capacityInvalid": "1 dan 100 gacha. Individual uchun — 1",
+    "price": "Mashg'ulot narxi, so'm",
+    "priceHint": "0 — bepul. To'lov joyida",
+    "priceInvalid": "10 000 000 dan oshmasin",
+    "description": "Tavsif",
+    "descriptionPlaceholder": "Mashg'ulotda nima bo'ladi, nima olib kelish kerak",
+    "repeat": "Har hafta takrorlash",
+    "repeatWeeks": "Haftalar: {{count}}",
+    "repeatOnce": "Takrorlamaslik",
+    "venue": "Joy",
+    "venueRequired": "Joyni tanlang yoki qo'shing",
+    "venueNew": "+ Yangi joy",
+    "publish": "Joylashtirish",
+    "save": "O'zgarishlarni saqlash",
+    "published": "Joylashtirilgan mashg'ulotlar: {{count}}",
+    "checkFields": "Qizil bilan belgilangan maydonlarni tekshiring"
+  },
+  "venue": {
+    "name": "Joy nomi",
+    "namePlaceholder": "Masalan: «Bunyodkor» maydoni",
+    "address": "Manzil",
+    "addressPlaceholder": "Ko'cha, uy, mo'ljal",
+    "district": "Tuman",
+    "useLocation": "Joylashuvimni belgilash",
+    "locationSet": "Koordinatalar saqlandi",
+    "locationDenied": "Geolokatsiyaga ruxsat yo'q",
+    "save": "Joyni saqlash",
+    "invalid": "Nomi, manzil va tumanni to'ldiring",
+    "openMap": "Xaritada ochish"
+  },
+  "detail": {
+    "edit": "Tahrirlash",
+    "cancel": "Mashg'ulotni bekor qilish",
+    "cancelReason": "Bekor qilish sababi (yozilganlar ko'radi)",
+    "cancelSeries": "Seriyadagi keyingilarini ham bekor qilish",
+    "cancelConfirm": "Bekor qilish",
+    "cancelled": "Bekor qilingan mashg'ulotlar: {{count}}",
+    "cancelledReason": "Sabab: {{reason}}",
+    "attendeesSoon": "Yozilganlar ro'yxati keyingi yangilanishda paydo bo'ladi."
   }
 }

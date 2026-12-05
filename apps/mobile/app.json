@@ -44,6 +44,12 @@
           "photosPermission": "Mashq uses your photos to set a profile picture and attach a coaching certificate.",
           "cameraPermission": false
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Mashq uses your location to set the address of your training venue."
+        }
       ]
     ],
     "experiments": {

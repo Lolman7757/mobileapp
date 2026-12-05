@@ -9,3 +9,8 @@ export * from './TextField';
 export * from './theme';
 export * from './LanguageSwitch';
 export * from './CoachForm';
+export * from './ChoiceRow';
+export * from './DateStrip';
+export * from './TrainingCard';
+export * from './TrainingForm';
+export * from './VenueForm';
