@@ -132,6 +132,136 @@ export type Database = {
         };
         Relationships: [];
       };
+      trainings: {
+        Row: {
+          age_group: Database["public"]["Enums"]["age_group"];
+          age_max: number;
+          age_min: number;
+          cancel_reason: string | null;
+          capacity: number;
+          coach_id: string;
+          created_at: string;
+          description: string;
+          duration_min: number;
+          id: string;
+          is_hidden: boolean;
+          level: Database["public"]["Enums"]["training_level"];
+          price_uzs: number;
+          series_id: string | null;
+          starts_at: string;
+          status: Database["public"]["Enums"]["training_status"];
+          title: string;
+          type: Database["public"]["Enums"]["training_type"];
+          updated_at: string;
+          venue_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          age_group: Database["public"]["Enums"]["age_group"];
+          age_max: number;
+          age_min: number;
+          cancel_reason?: string | null;
+          capacity: number;
+          coach_id: string;
+          created_at?: string;
+          description?: string;
+          duration_min: number;
+          id?: string;
+          is_hidden?: boolean;
+          level: Database["public"]["Enums"]["training_level"];
+          price_uzs: number;
+          series_id?: string | null;
+          starts_at: string;
+          status?: Database["public"]["Enums"]["training_status"];
+          title: string;
+          type: Database["public"]["Enums"]["training_type"];
+          updated_at?: string;
+          venue_id: string;
+        };
+        Update: {
+          age_group?: Database["public"]["Enums"]["age_group"];
+          age_max?: number;
+          age_min?: number;
+          cancel_reason?: string | null;
+          capacity?: number;
+          coach_id?: string;
+          created_at?: string;
+          description?: string;
+          duration_min?: number;
+          id?: string;
+          is_hidden?: boolean;
+          level?: Database["public"]["Enums"]["training_level"];
+          price_uzs?: number;
+          series_id?: string | null;
+          starts_at?: string;
+          status?: Database["public"]["Enums"]["training_status"];
+          title?: string;
+          type?: Database["public"]["Enums"]["training_type"];
+          updated_at?: string;
+          venue_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "trainings_coach_id_fkey";
+            columns: ["coach_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "trainings_venue_id_fkey";
+            columns: ["venue_id"];
+            isOneToOne: false;
+            referencedRelation: "venues";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      venues: {
+        Row: {
+          address: string;
+          coach_id: string;
+          created_at: string;
+          district: string;
+          id: string;
+          is_archived: boolean;
+          lat: number | null;
+          lng: number | null;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address: string;
+          coach_id?: string;
+          created_at?: string;
+          district: string;
+          id?: string;
+          is_archived?: boolean;
+          lat?: number | null;
+          lng?: number | null;
+          name: string;
+        };
+        Update: {
+          address?: string;
+          coach_id?: string;
+          created_at?: string;
+          district?: string;
+          id?: string;
+          is_archived?: boolean;
+          lat?: number | null;
+          lng?: number | null;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "venues_coach_id_fkey";
+            columns: ["coach_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -180,7 +310,47 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_set_training_hidden: {
+        Args: { p_hidden: boolean; p_id: string };
+        Returns: {
+          age_group: Database["public"]["Enums"]["age_group"];
+          age_max: number;
+          age_min: number;
+          cancel_reason: string | null;
+          capacity: number;
+          coach_id: string;
+          created_at: string;
+          description: string;
+          duration_min: number;
+          id: string;
+          is_hidden: boolean;
+          level: Database["public"]["Enums"]["training_level"];
+          price_uzs: number;
+          series_id: string | null;
+          starts_at: string;
+          status: Database["public"]["Enums"]["training_status"];
+          title: string;
+          type: Database["public"]["Enums"]["training_type"];
+          updated_at: string;
+          venue_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "trainings";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       admin_stats: { Args: Record<PropertyKey, never>; Returns: Json };
+      assert_approved_coach: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      assert_own_venue: { Args: { p_venue_id: string }; Returns: undefined };
+      cancel_training: {
+        Args: { p_id: string; p_reason: string; p_whole_series?: boolean };
+        Returns: number;
+      };
       complete_onboarding: {
         Args: {
           p_avatar_url?: string;
@@ -213,16 +383,111 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      create_training: {
+        Args: {
+          p_age_group: Database["public"]["Enums"]["age_group"];
+          p_age_max: number;
+          p_age_min: number;
+          p_capacity: number;
+          p_description?: string;
+          p_duration_min: number;
+          p_level: Database["public"]["Enums"]["training_level"];
+          p_price_uzs: number;
+          p_repeat_weeks?: number;
+          p_starts_at: string;
+          p_title: string;
+          p_type: Database["public"]["Enums"]["training_type"];
+          p_venue_id: string;
+        };
+        Returns: {
+          age_group: Database["public"]["Enums"]["age_group"];
+          age_max: number;
+          age_min: number;
+          cancel_reason: string | null;
+          capacity: number;
+          coach_id: string;
+          created_at: string;
+          description: string;
+          duration_min: number;
+          id: string;
+          is_hidden: boolean;
+          level: Database["public"]["Enums"]["training_level"];
+          price_uzs: number;
+          series_id: string | null;
+          starts_at: string;
+          status: Database["public"]["Enums"]["training_status"];
+          title: string;
+          type: Database["public"]["Enums"]["training_type"];
+          updated_at: string;
+          venue_id: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "trainings";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_blocked: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_coach: { Args: Record<PropertyKey, never>; Returns: boolean };
       tashkent_districts: {
         Args: Record<PropertyKey, never>;
         Returns: string[];
       };
+      update_training: {
+        Args: {
+          p_age_group: Database["public"]["Enums"]["age_group"];
+          p_age_max: number;
+          p_age_min: number;
+          p_capacity: number;
+          p_description?: string;
+          p_duration_min: number;
+          p_id: string;
+          p_level: Database["public"]["Enums"]["training_level"];
+          p_price_uzs: number;
+          p_starts_at: string;
+          p_title: string;
+          p_type: Database["public"]["Enums"]["training_type"];
+          p_venue_id: string;
+        };
+        Returns: {
+          age_group: Database["public"]["Enums"]["age_group"];
+          age_max: number;
+          age_min: number;
+          cancel_reason: string | null;
+          capacity: number;
+          coach_id: string;
+          created_at: string;
+          description: string;
+          duration_min: number;
+          id: string;
+          is_hidden: boolean;
+          level: Database["public"]["Enums"]["training_level"];
+          price_uzs: number;
+          series_id: string | null;
+          starts_at: string;
+          status: Database["public"]["Enums"]["training_status"];
+          title: string;
+          type: Database["public"]["Enums"]["training_type"];
+          updated_at: string;
+          venue_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "trainings";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
     };
     Enums: {
+      age_group: "kids" | "adults";
       app_locale: "uz" | "ru";
       coach_status: "pending" | "approved" | "rejected";
+      training_level: "beginner" | "amateur" | "advanced";
+      training_status: "published" | "cancelled" | "completed";
+      training_type: "group" | "individual";
       user_role: "client" | "coach" | "admin";
     };
     CompositeTypes: {
@@ -357,8 +622,12 @@ export const Constants = {
   },
   public: {
     Enums: {
+      age_group: ["kids", "adults"],
       app_locale: ["uz", "ru"],
       coach_status: ["pending", "approved", "rejected"],
+      training_level: ["beginner", "amateur", "advanced"],
+      training_status: ["published", "cancelled", "completed"],
+      training_type: ["group", "individual"],
       user_role: ["client", "coach", "admin"],
     },
   },
