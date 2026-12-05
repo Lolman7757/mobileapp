@@ -398,6 +398,9 @@ deno_version = 2
 
 [edge_runtime.secrets]
 SEND_SMS_HOOK_SECRETS = "env(SEND_SMS_HOOK_SECRETS)"
+PUSH_CRON_SECRET = "env(PUSH_CRON_SECRET)"
+EXPO_PUSH_URL = "env(EXPO_PUSH_URL)"
+EXPO_ACCESS_TOKEN = "env(EXPO_ACCESS_TOKEN)"
 
 [analytics]
 enabled = true
@@ -429,4 +432,8 @@ enabled = true
 
 # Хук отправки SMS вызывается сервером Auth с подписью Standard Webhooks, а не с JWT.
 [functions.send-sms]
+verify_jwt = false
+
+# Отправку push вызывает pg_cron с секретом в заголовке x-cron-secret, а не с JWT.
+[functions.send-push]
 verify_jwt = false

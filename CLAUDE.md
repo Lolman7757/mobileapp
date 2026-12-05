@@ -3,7 +3,7 @@
 Перед работой прочитай `docs/ARCHITECTURE.md` (стек и правила) и `docs/SPEC.md` (ТЗ). Документация и тексты интерфейса на русском и узбекском (латиница).
 
 ## Команды
-- `pnpm typecheck`, `pnpm lint`, `pnpm --filter @repo/shared test` — перед каждым PR
+- `pnpm typecheck`, `pnpm lint`, `pnpm --filter @repo/shared test`, `pnpm test:functions` — перед каждым PR
 - `pnpm db:start` / `pnpm db:reset` / `pnpm db:test` / `pnpm db:types` — локальный Supabase (Docker)
 - Новые пакеты в мобильное приложение: `npx expo install <pkg>` из `apps/mobile`
 
