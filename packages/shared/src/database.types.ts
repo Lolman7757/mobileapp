@@ -148,6 +148,51 @@ export type Database = {
           },
         ];
       };
+      notifications: {
+        Row: {
+          attempts: number;
+          created_at: string;
+          data: NonNullable<Json>;
+          dedupe_key: string | null;
+          id: number;
+          kind: Database["public"]["Enums"]["notification_kind"];
+          last_error: string | null;
+          sent_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          dedupe_key?: string | null;
+          id?: never;
+          kind: Database["public"]["Enums"]["notification_kind"];
+          last_error?: string | null;
+          sent_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          attempts?: number;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          dedupe_key?: string | null;
+          id?: never;
+          kind?: Database["public"]["Enums"]["notification_kind"];
+          last_error?: string | null;
+          sent_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -190,6 +235,36 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      push_tokens: {
+        Row: {
+          platform: string;
+          token: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          platform: string;
+          token: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          platform?: string;
+          token?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "push_tokens_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       trainings: {
         Row: {
@@ -454,6 +529,16 @@ export type Database = {
         Args: { p_id: string; p_reason: string; p_whole_series?: boolean };
         Returns: number;
       };
+      claim_notifications: {
+        Args: { p_limit?: number };
+        Returns: {
+          data: Json;
+          id: number;
+          kind: Database["public"]["Enums"]["notification_kind"];
+          locale: Database["public"]["Enums"]["app_locale"];
+          tokens: string[];
+        }[];
+      };
       coach_public_profile: {
         Args: { p_coach_id: string };
         Returns: {
@@ -465,6 +550,10 @@ export type Database = {
           id: string;
           last_name: string;
         }[];
+      };
+      complete_notifications: {
+        Args: { p_dead_tokens: string[]; p_failed: Json; p_sent: number[] };
+        Returns: undefined;
       };
       complete_onboarding: {
         Args: {
@@ -543,6 +632,15 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      enqueue_notification: {
+        Args: {
+          p_data: Json;
+          p_dedupe_key?: string;
+          p_kind: Database["public"]["Enums"]["notification_kind"];
+          p_user_id: string;
+        };
+        Returns: undefined;
+      };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_blocked: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_coach: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -587,6 +685,23 @@ export type Database = {
           venue_name: string;
         }[];
       };
+      mark_attendance: {
+        Args: { p_attended: boolean; p_booking_id: string };
+        Returns: {
+          cancelled_at: string | null;
+          client_id: string;
+          created_at: string;
+          id: string;
+          status: Database["public"]["Enums"]["booking_status"];
+          training_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "bookings";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       my_bookings: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -606,6 +721,14 @@ export type Database = {
           venue_district: string;
           venue_name: string;
         }[];
+      };
+      register_push_token: {
+        Args: { p_platform: string; p_token: string };
+        Returns: undefined;
+      };
+      run_minutely_jobs: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
       };
       setting_int: {
         Args: { p_default: number; p_key: string };
@@ -628,6 +751,11 @@ export type Database = {
           status: Database["public"]["Enums"]["booking_status"];
         }[];
       };
+      training_notification_data: {
+        Args: { p_training_id: string };
+        Returns: Json;
+      };
+      unregister_push_token: { Args: { p_token: string }; Returns: undefined };
       update_training: {
         Args: {
           p_age_group: Database["public"]["Enums"]["age_group"];
@@ -684,6 +812,13 @@ export type Database = {
         | "attended"
         | "no_show";
       coach_status: "pending" | "approved" | "rejected";
+      notification_kind:
+        | "booking_new"
+        | "booking_cancelled"
+        | "training_cancelled"
+        | "reminder"
+        | "coach_approved"
+        | "coach_rejected";
       training_level: "beginner" | "amateur" | "advanced";
       training_status: "published" | "cancelled" | "completed";
       training_type: "group" | "individual";
@@ -831,6 +966,14 @@ export const Constants = {
         "no_show",
       ],
       coach_status: ["pending", "approved", "rejected"],
+      notification_kind: [
+        "booking_new",
+        "booking_cancelled",
+        "training_cancelled",
+        "reminder",
+        "coach_approved",
+        "coach_rejected",
+      ],
       training_level: ["beginner", "amateur", "advanced"],
       training_status: ["published", "cancelled", "completed"],
       training_type: ["group", "individual"],

@@ -22,6 +22,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @repo/shared test
+      - run: pnpm test:functions
       - run: pnpm typecheck
       - run: pnpm lint
       - name: Сборка админки

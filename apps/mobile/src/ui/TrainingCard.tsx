@@ -1,4 +1,4 @@
-import { endTime, formatPrice, tashkentParts } from '@repo/shared';
+import { attendanceState, endTime, formatPrice, tashkentParts } from '@repo/shared';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -6,12 +6,25 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { currentLocale } from '@/lib/i18n';
 import type { TrainingWithVenue } from '@/lib/trainings-api';
 
+import { Badge } from './Badge';
 import { Text } from './Text';
 import { colors, radius, spacing } from './theme';
 
-export function TrainingCard({ training, onPress }: { training: TrainingWithVenue; onPress: () => void }) {
+type Props = {
+  training: TrainingWithVenue;
+  onPress: () => void;
+  /** Прошедшая: вместо мест показываем, сколько записей еще не отмечено. */
+  past?: boolean;
+};
+
+export function TrainingCard({ training, onPress, past = false }: Props) {
   const { t } = useTranslation();
   const cancelled = training.status === 'cancelled';
+  // После тренировки booked_count = записи без отметки «пришел / не пришел».
+  const unmarked =
+    past && !cancelled && attendanceState(training.starts_at, training.duration_min) === 'open'
+      ? (training.booked_count ?? 0)
+      : 0;
   const start = tashkentParts(training.starts_at).time;
   return (
     <Pressable
@@ -30,17 +43,16 @@ export function TrainingCard({ training, onPress }: { training: TrainingWithVenu
           {training.venue?.name ?? ''}
         </Text>
         <View style={styles.meta}>
-          <Meta
-            icon="people-outline"
-            text={
-              training.booked_count == null
-                ? t('training.spots', { count: training.capacity })
-                : t('training.booked', {
-                    booked: training.booked_count,
-                    capacity: training.capacity,
-                  })
-            }
-          />
+          {past ? null : (
+            <Meta
+              icon="people-outline"
+              text={
+                training.booked_count == null
+                  ? t('training.spots', { count: training.capacity })
+                  : t('training.booked', { booked: training.booked_count, capacity: training.capacity })
+              }
+            />
+          )}
           <Meta
             icon="cash-outline"
             text={training.price_uzs ? formatPrice(training.price_uzs, currentLocale()) : t('common.free')}
@@ -48,6 +60,7 @@ export function TrainingCard({ training, onPress }: { training: TrainingWithVenu
           {training.series_id ? <Meta icon="repeat-outline" text="" /> : null}
         </View>
         {cancelled ? <Text variant="error">{t('training.status.cancelled')}</Text> : null}
+        {unmarked ? <Badge tone="warning" label={t('schedule.unmarked', { count: unmarked })} /> : null}
         {training.is_hidden ? <Text variant="error">{t('training.hidden')}</Text> : null}
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />

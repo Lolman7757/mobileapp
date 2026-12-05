@@ -10,6 +10,7 @@
     "admin": "pnpm --filter admin dev",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
+    "test:functions": "node --test --experimental-strip-types supabase/functions/*/*.test.ts",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",

@@ -59,3 +59,18 @@ export function splitMyBookings<T extends Pick<MyBooking, 'training_id' | 'booke
       .sort((a, b) => byStart(b, a)),
   };
 }
+
+/** Сколько часов после окончания тренер может отмечать посещаемость (как в mark_attendance). */
+export const ATTENDANCE_HOURS = 48;
+
+/** Можно ли сейчас отмечать «пришел / не пришел»: с начала тренировки до 48 часов после окончания. */
+export function attendanceState(
+  startsAt: string,
+  durationMin: number,
+  now: Date = new Date(),
+): 'before' | 'open' | 'closed' {
+  const start = new Date(startsAt).getTime();
+  if (now.getTime() < start) return 'before';
+  const closesAt = start + (durationMin + ATTENDANCE_HOURS * 60) * 60_000;
+  return now.getTime() <= closesAt ? 'open' : 'closed';
+}

@@ -1,12 +1,13 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
+import { hasEnded } from '@repo/shared';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { dayLabel, groupByDay } from '@/lib/dates';
 import { useSession } from '@/lib/session';
-import { useMyTrainings } from '@/lib/trainings-api';
-import { Banner, Button, Screen, Text, TrainingCard, colors, spacing } from '@/ui';
+import { useMyPastTrainings, useMyTrainings } from '@/lib/trainings-api';
+import { Banner, Button, ChoiceRow, Screen, Text, TrainingCard, colors, spacing } from '@/ui';
 
 export function CoachHome() {
   const { t } = useTranslation();
@@ -33,9 +34,15 @@ export function CoachHome() {
   );
 }
 
+type ScheduleTab = 'upcoming' | 'past';
+
 function CoachSchedule({ coachId }: { coachId: string }) {
   const { t } = useTranslation();
-  const { data, isLoading, refetch } = useMyTrainings(coachId);
+  const [tab, setTab] = useState<ScheduleTab>('upcoming');
+  const upcoming = useMyTrainings(coachId);
+  const past = useMyPastTrainings(coachId, tab === 'past');
+  const query = tab === 'upcoming' ? upcoming : past;
+  const { refetch } = query;
 
   useFocusEffect(
     useCallback(() => {
@@ -43,35 +50,47 @@ function CoachSchedule({ coachId }: { coachId: string }) {
     }, [refetch]),
   );
 
-  if (isLoading) return <ActivityIndicator color={colors.primary} />;
-  if (!data?.length) {
-    return (
-      <View style={styles.empty}>
-        <Text variant="muted">{t('schedule.empty')}</Text>
-        <Button title={t('schedule.create')} onPress={() => router.navigate('/create')} />
-      </View>
-    );
-  }
+  // В «Предстоящих» и идущие сейчас, в «Прошедших» только закончившиеся.
+  const items = (query.data ?? []).filter((training) =>
+    tab === 'upcoming'
+      ? !hasEnded(training.starts_at, training.duration_min)
+      : hasEnded(training.starts_at, training.duration_min),
+  );
 
   return (
     <View style={styles.list}>
-      {groupByDay(data).map(([date, items]) => (
-        <View key={date} style={styles.group}>
-          <Text variant="label">{dayLabel(items[0].starts_at)}</Text>
-          {items.map((training) => (
-            <TrainingCard
-              key={training.id}
-              training={training}
-              onPress={() =>
-                router.push({
-                  pathname: '/training/[id]',
-                  params: { id: training.id },
-                })
-              }
-            />
-          ))}
+      <ChoiceRow<ScheduleTab>
+        options={[
+          { value: 'upcoming', label: t('schedule.upcoming') },
+          { value: 'past', label: t('schedule.past') },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+      {query.isLoading ? (
+        <ActivityIndicator color={colors.primary} />
+      ) : !items.length ? (
+        <View style={styles.empty}>
+          <Text variant="muted">{tab === 'upcoming' ? t('schedule.empty') : t('schedule.emptyPast')}</Text>
+          {tab === 'upcoming' ? (
+            <Button title={t('schedule.create')} onPress={() => router.navigate('/create')} />
+          ) : null}
         </View>
-      ))}
+      ) : (
+        groupByDay(items).map(([date, group]) => (
+          <View key={date} style={styles.group}>
+            <Text variant="label">{dayLabel(group[0].starts_at)}</Text>
+            {group.map((training) => (
+              <TrainingCard
+                key={training.id}
+                training={training}
+                past={tab === 'past'}
+                onPress={() => router.push({ pathname: '/training/[id]', params: { id: training.id } })}
+              />
+            ))}
+          </View>
+        ))
+      )}
     </View>
   );
 }

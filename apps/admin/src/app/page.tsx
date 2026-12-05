@@ -17,6 +17,10 @@ type Stats = {
   bookings_upcoming: number;
   bookings_7d: number;
   cancellations_7d: number;
+  attended_7d: number;
+  no_shows_7d: number;
+  push_devices: number;
+  push_failed_24h: number;
 };
 
 const CARDS: { key: keyof Stats; label: string; href?: string }[] = [
@@ -34,6 +38,10 @@ const CARDS: { key: keyof Stats; label: string; href?: string }[] = [
   { key: "bookings_upcoming", label: "Записи на предстоящие" },
   { key: "bookings_7d", label: "Записи за 7 дней" },
   { key: "cancellations_7d", label: "Отмены записей за 7 дней" },
+  { key: "attended_7d", label: "Пришли за 7 дней" },
+  { key: "no_shows_7d", label: "Неявки за 7 дней" },
+  { key: "push_devices", label: "Устройства с push" },
+  { key: "push_failed_24h", label: "Неотправленные push за сутки" },
   { key: "blocked", label: "Заблокированы", href: "/users" },
 ];
 
