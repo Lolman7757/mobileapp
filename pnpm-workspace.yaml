@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Expo рекомендует hoisted-установку для pnpm: часть RN-библиотек ломается с изолированными зависимостями.
+nodeLinker: hoisted
+
+# Разрешаем postinstall только пакетам, которым он нужен (supabase скачивает бинарник CLI).
+onlyBuiltDependencies:
+  - supabase
+
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
