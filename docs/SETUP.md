@@ -18,6 +18,10 @@
    - Project URL → `EXPO_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL`
    - Publishable key (Settings → API Keys) → `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
+4. Запуск в Expo Go с облачной базой: в `apps/mobile/.env` две строки выше, затем из `apps/mobile` выполните `npx expo start` и отсканируйте QR в Expo Go. Телефон и компьютер могут быть в разных сетях: облако доступно отовсюду. Для входа нужен шаг 2 (тестовые номера).
+
+Если проверка **Supabase Preview** в GitHub красная, миграции не применились: откройте ее, там текст ошибки.
+
 > Напоминание: до публичного запуска нужно решить вопрос хранения персональных данных в Узбекистане, см. [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 2. Вход по телефону
@@ -97,7 +101,7 @@ Authentication → Sign In / Providers → **Phone**:
 
 Нужен Docker Desktop.
 ```bash
-cp supabase/.env.example supabase/.env   # впишите любой секрет вида v1,whsec_<base64>
+cp supabase/.env.example supabase/.env
 pnpm db:start                            # выведет URL и ключи для .env
 pnpm db:reset                            # пересоздать БД из миграций
 pnpm db:test                             # тесты правил доступа

@@ -47,10 +47,6 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 2.122.1
-      - name: Секреты для локального Supabase
-        run: |
-          echo "SEND_SMS_HOOK_SECRETS=v1,whsec_$(openssl rand -base64 32)" >> supabase/.env
-          echo "SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN=placeholder" >> supabase/.env
       - run: supabase start -x studio,imgproxy,mailpit,logflare,vector,realtime,supavisor,edge-runtime
       - run: supabase test db
       - name: Сгенерированные типы совпадают с миграциями
