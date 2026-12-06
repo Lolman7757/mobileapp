@@ -157,6 +157,7 @@ const STATUS_LABELS: Record<Attendee["status"], string> = {
   booked: "Записан",
   cancelled_by_client: "Отменил сам",
   cancelled_by_coach: "Отменена тренером",
+  cancelled_by_admin: "Отменена администрацией",
   attended: "Пришел",
   no_show: "Не пришел",
 };

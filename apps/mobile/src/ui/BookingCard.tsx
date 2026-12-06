@@ -16,6 +16,8 @@ function bookingBadge(booking: MyBooking): { key: string; tone: BadgeTone } {
     return { key: 'booking.status.cancelledByCoach', tone: 'danger' };
   }
   switch (booking.booking_status) {
+    case 'cancelled_by_admin':
+      return { key: 'booking.status.cancelledByAdmin', tone: 'danger' };
     case 'cancelled_by_client':
       return { key: 'booking.status.cancelledByClient', tone: 'muted' };
     case 'attended':

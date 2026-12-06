@@ -87,7 +87,9 @@
     "language": "Til",
     "editCoach": "Murabbiy ma'lumotlari",
     "saved": "Saqlandi",
-    "signOut": "Chiqish"
+    "signOut": "Chiqish",
+    "edit": "Ism va rasmni o'zgartirish",
+    "changePhoto": "Rasmni o'zgartirish"
   },
   "blocked": {
     "title": "Akkaunt bloklangan",
@@ -113,7 +115,10 @@
     "ownTraining": "O'z mashg'ulotingizga yozilib bo'lmaydi.",
     "hasBookings": "Mashg'ulotga yozilganlar bor: vaqt, davomiylik va joyni o'zgartirib bo'lmaydi.",
     "capacityBelowBooked": "Joylar soni yozilganlardan kam bo'lishi mumkin emas.",
-    "attendanceClosed": "Davomatni endi belgilab bo'lmaydi."
+    "attendanceClosed": "Davomatni endi belgilab bo'lmaydi.",
+    "priceIncrease": "Mashg'ulotga allaqachon yozilishgan: narxni faqat kamaytirish mumkin.",
+    "venueHasBookings": "Bu joydagi mashg'ulotlarga yozilishgan: manzilni o'zgartirib bo'lmaydi. Nomini tuzatish mumkin.",
+    "phoneRequired": "Telefon raqami orqali kiring."
   },
   "dates": {
     "weekdaysShort": [
@@ -298,8 +303,11 @@
       "cancelledByClient": "Siz bekor qildingiz",
       "attended": "Qatnashdingiz",
       "noShow": "Kelmadingiz",
-      "finished": "O'tdi"
-    }
+      "finished": "O'tdi",
+      "cancelledByAdmin": "Ma'muriyat tomonidan bekor qilindi"
+    },
+    "started": "Mashg'ulot boshlangan, yozilib bo'lmaydi.",
+    "startedBooked": "Mashg'ulot boshlandi. Omad!"
   },
   "myBookings": {
     "title": "Yozilishlarim",
@@ -327,5 +335,27 @@
     "attended": "Keldi",
     "noShow": "Kelmadi",
     "call": "Qo'ng'iroq qilish: {{name}}"
+  },
+  "venues": {
+    "title": "Mening joylarim",
+    "hint": "Mashg'ulot o'tkazadigan joylaringiz. Joyga yozilishgan bo'lsa, manzil o'zgarmaydi.",
+    "empty": "Hozircha joylar yo'q.",
+    "add": "+ Joy qo'shish",
+    "edit": "O'zgartirish",
+    "archive": "Olib tashlash",
+    "archiveQuestion": "Joyni ro'yxatdan olib tashlaysizmi? Unda yaratilgan mashg'ulotlar qoladi.",
+    "archiveConfirm": "Ha, olib tashlash"
+  },
+  "support": {
+    "button": "Qo'llab-quvvatlashga yozish"
+  },
+  "push": {
+    "title": "Bildirishnomalar",
+    "on": "Yoqilgan",
+    "offHint": "O'chirilgan: bekor qilish va yangi yozilishlardan xabar topmaysiz.",
+    "enable": "Bildirishnomalarni yoqish",
+    "later": "Hozir emas",
+    "promptTitle": "Bildirishnomalarni yoqasizmi?",
+    "promptBody": "Mashg'ulotdan 2 soat oldin eslatamiz, bekor qilish, yangi yozilishlar va murabbiy anketasi bo'yicha qaror haqida xabar beramiz. Reklamasiz."
   }
 }

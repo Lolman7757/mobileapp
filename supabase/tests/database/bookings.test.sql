@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(32);
 
 -- Тренер T (одобрен), клиенты A, B, C, админ.
 insert into auth.users (id, phone, aud, role) values
@@ -111,7 +111,11 @@ select throws_ok($$ select public.update_training('00000000-0000-0000-0000-00000
 select lives_ok($$ select public.update_training('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000f1',
   'Тренировка X+', 'group', 'beginner', 'kids', 8::smallint, 12::smallint,
   (select starts_at from public.trainings where id = '00000000-0000-0000-0000-0000000000a1'), 90::smallint,
-  5::smallint, 120000, 'Новое описание') $$, 'с записями можно менять название, цену и добавлять места');
+  5::smallint, 80000, 'Новое описание') $$, 'с записями можно менять название, снижать цену и добавлять места');
+select throws_ok($$ select public.update_training('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000f1',
+  'Тренировка X+', 'group', 'beginner', 'kids', 8::smallint, 12::smallint,
+  (select starts_at from public.trainings where id = '00000000-0000-0000-0000-0000000000a1'), 90::smallint,
+  5::smallint, 90000, 'Новое описание') $$, '22023', 'price_increase', 'с записями нельзя поднять цену');
 
 select is(public.cancel_training('00000000-0000-0000-0000-0000000000a1', 'Дождь'), 1, 'тренер отменяет тренировку');
 select is((select count(*)::int from public.bookings where training_id = '00000000-0000-0000-0000-0000000000a1'

@@ -32,6 +32,11 @@ export function canCancelBooking(startsAt: string, cancelHours: number, now: Dat
   return now.getTime() <= cancelDeadline(startsAt, cancelHours).getTime();
 }
 
+/** Тренировка уже началась (по времени, без учета статуса). */
+export function hasStarted(startsAt: string, now: Date = new Date()): boolean {
+  return new Date(startsAt).getTime() <= now.getTime();
+}
+
 /** Тренировка закончилась (по времени, без учета статуса). */
 export function hasEnded(startsAt: string, durationMin: number, now: Date = new Date()): boolean {
   return new Date(startsAt).getTime() + durationMin * 60_000 <= now.getTime();

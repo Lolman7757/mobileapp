@@ -19,8 +19,11 @@ export function errorText(error: MaybeError): string {
   if (message.includes('booking_not_active')) return i18n.t('errors.bookingNotActive');
   if (message.includes('not_bookable') || message.includes('not_found')) return i18n.t('errors.notBookable');
   if (message.includes('own_training')) return i18n.t('errors.ownTraining');
+  if (message.includes('venue_has_bookings')) return i18n.t('errors.venueHasBookings');
   if (message.includes('has_bookings')) return i18n.t('errors.hasBookings');
   if (message.includes('capacity_below_booked')) return i18n.t('errors.capacityBelowBooked');
+  if (message.includes('price_increase')) return i18n.t('errors.priceIncrease');
+  if (message.includes('phone_required')) return i18n.t('errors.phoneRequired');
   if (message.includes('attendance_closed')) return i18n.t('errors.attendanceClosed');
   if (message.includes('Network request failed') || message.includes('Failed to fetch')) {
     return i18n.t('errors.network');

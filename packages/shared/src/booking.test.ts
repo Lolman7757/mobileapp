@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { attendanceState, canCancelBooking, cancelDeadline, hasEnded, splitMyBookings } from './booking.ts';
+import { attendanceState, canCancelBooking, cancelDeadline, hasEnded, hasStarted, splitMyBookings } from './booking.ts';
 
 const start = '2026-12-10T13:00:00.000Z'; // 18:00 в Ташкенте
 
@@ -47,4 +47,9 @@ test('attendanceState: до начала, 48 часов после оконча�
   assert.equal(attendanceState(start, 60, new Date('2026-12-10T13:00:00Z')), 'open');
   assert.equal(attendanceState(start, 60, new Date('2026-12-12T14:00:00Z')), 'open');
   assert.equal(attendanceState(start, 60, new Date('2026-12-12T14:00:01Z')), 'closed');
+});
+
+test('hasStarted: с момента начала', () => {
+  assert.equal(hasStarted(start, new Date('2026-12-10T12:59:59Z')), false);
+  assert.equal(hasStarted(start, new Date('2026-12-10T13:00:00Z')), true);
 });
