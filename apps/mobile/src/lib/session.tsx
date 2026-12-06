@@ -1,10 +1,11 @@
 import type { CoachProfile, Profile } from '@repo/shared';
 import type { Session } from '@supabase/supabase-js';
 import { createContext, use, useCallback, useEffect, useState, type PropsWithChildren } from 'react';
+import { AppState } from 'react-native';
 
 import { setLocale } from '@/lib/i18n';
 import { unregisterPush } from '@/lib/push';
-import { queryClient } from '@/lib/query';
+import { onForbidden, queryClient } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
 
 type SessionState = {
@@ -86,6 +87,35 @@ export function SessionProvider({ children }: PropsWithChildren) {
       listener.subscription.unsubscribe();
     };
   }, [loadProfile]);
+
+  // Тихое обновление: админ мог заблокировать пользователя или одобрить анкету, пока приложение открыто.
+  // Без экрана загрузки и без экрана ошибки: если сети нет, остаемся с прежними данными.
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (!userId) return;
+    async function silentRefresh() {
+      const { data, error } = await supabase.from('profiles').select('*').eq('id', userId!).maybeSingle();
+      if (error || !data) return;
+      setProfile(data);
+      if (data.role === 'coach') {
+        const { data: coach, error: coachError } = await supabase
+          .from('coach_profiles')
+          .select('*')
+          .eq('user_id', userId!)
+          .maybeSingle();
+        if (!coachError) setCoachProfile(coach);
+      }
+    }
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') silentRefresh();
+    });
+    // Сервер ответил «нет прав»: возможно, пользователя только что заблокировали.
+    const unsubscribe = onForbidden(silentRefresh);
+    return () => {
+      appState.remove();
+      unsubscribe();
+    };
+  }, [userId]);
 
   const refreshProfile = useCallback(
     () => loadProfile(session?.user.id),

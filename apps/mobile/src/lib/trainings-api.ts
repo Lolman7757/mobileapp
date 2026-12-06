@@ -41,6 +41,34 @@ export function useCreateVenue(coachId: string) {
 }
 
 /** Тренировки тренера: предстоящие и начавшиеся за последние 3 часа. */
+/** Правка места. Если на место уже записались, адрес и район не меняются (ошибка venue_has_bookings). */
+export function useUpdateVenue(coachId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, input }: { id: string; input: VenueInput }) => {
+      const { error } = await supabase.from('venues').update(input).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: keys.venues(coachId) }),
+        client.invalidateQueries({ queryKey: ['trainings'] }),
+      ]),
+  });
+}
+
+/** Убирает место из списка. Уже созданные тренировки на нем остаются. */
+export function useArchiveVenue(coachId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('venues').update({ is_archived: true }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.venues(coachId) }),
+  });
+}
+
 export function useMyTrainings(coachId: string) {
   return useQuery({
     queryKey: keys.myTrainings(coachId),

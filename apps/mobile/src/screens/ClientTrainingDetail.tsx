@@ -1,4 +1,4 @@
-import { canCancelBooking, formatPrice, hasEnded, tashkentParts, type FeedTraining } from '@repo/shared';
+import { canCancelBooking, formatPrice, hasEnded, hasStarted, tashkentParts, type FeedTraining } from '@repo/shared';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -38,6 +38,8 @@ export function ClientTrainingDetail({ id }: { id: string }) {
 function Detail({ training }: { training: FeedTraining }) {
   const { t } = useTranslation();
   const ended = hasEnded(training.starts_at, training.duration_min);
+  // Записаться или отменить запись после начала нельзя, поэтому кнопки прячем.
+  const started = hasStarted(training.starts_at);
   const cancelled = training.status === 'cancelled';
 
   return (
@@ -53,6 +55,10 @@ function Detail({ training }: { training: FeedTraining }) {
       ) : ended ? (
         <Banner>
           <Text>{t('booking.finished')}</Text>
+        </Banner>
+      ) : started ? (
+        <Banner>
+          <Text>{training.my_booking_id ? t('booking.startedBooked') : t('booking.started')}</Text>
         </Banner>
       ) : null}
 
@@ -100,7 +106,7 @@ function Detail({ training }: { training: FeedTraining }) {
         }
       />
 
-      {!cancelled && !ended ? <BookingActions training={training} /> : null}
+      {!cancelled && !started ? <BookingActions training={training} /> : null}
     </View>
   );
 }

@@ -5,13 +5,15 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { setLocale } from '@/lib/i18n';
+import { usePushStatus } from '@/lib/push';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
-import { Button, LanguageSwitch, Screen, Text, colors, spacing } from '@/ui';
+import { Button, LanguageSwitch, Screen, SupportButton, Text, colors, spacing } from '@/ui';
 
 export default function ProfileScreen() {
   const { t } = useTranslation();
   const { profile, signOut } = useSession();
+  const push = usePushStatus();
   if (!profile) return null;
 
   async function changeLanguage(locale: AppLocale) {
@@ -42,9 +44,27 @@ export default function ProfileScreen() {
         <Text variant="label">{t('profile.language')}</Text>
         <LanguageSwitch onChange={changeLanguage} />
       </View>
-      {profile.role === 'coach' ? (
-        <Button title={t('profile.editCoach')} variant="secondary" onPress={() => router.push('/coach-edit')} />
+      {push.status && push.status !== 'unsupported' ? (
+        <View style={styles.row}>
+          <Text variant="label">{t('push.title')}</Text>
+          {push.status === 'granted' ? (
+            <Text>{t('push.on')}</Text>
+          ) : (
+            <>
+              <Text variant="muted">{t('push.offHint')}</Text>
+              <Button title={t('push.enable')} variant="secondary" onPress={push.enable} />
+            </>
+          )}
+        </View>
       ) : null}
+      <Button title={t('profile.edit')} variant="secondary" onPress={() => router.push('/profile-edit')} />
+      {profile.role === 'coach' ? (
+        <>
+          <Button title={t('profile.editCoach')} variant="secondary" onPress={() => router.push('/coach-edit')} />
+          <Button title={t('venues.title')} variant="secondary" onPress={() => router.push('/venues')} />
+        </>
+      ) : null}
+      <SupportButton variant="secondary" />
     </Screen>
   );
 }

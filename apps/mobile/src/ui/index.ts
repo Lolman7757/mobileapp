@@ -19,3 +19,5 @@ export * from './Badge';
 export * from './BookingCard';
 export * from './FeedCard';
 export * from './TrainingInfo';
+export * from './SupportButton';
+export * from './PushPrompt';

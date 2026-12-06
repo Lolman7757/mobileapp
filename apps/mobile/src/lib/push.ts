@@ -3,8 +3,8 @@ import * as Device from 'expo-device';
 import { isRunningInExpoGo } from 'expo';
 import type * as NotificationsModule from 'expo-notifications';
 import { router, type Href } from 'expo-router';
-import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { AppState, Linking, Platform } from 'react-native';
 
 import { queryClient } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
@@ -12,6 +12,9 @@ import { supabase } from '@/lib/supabase';
 // Веб-версия этого модуля — push.web.ts (заглушки): в браузере push не используем.
 
 const TOKEN_KEY = 'pushToken';
+const PROMPT_KEY = 'pushPromptSeen';
+
+export type PushStatus = 'granted' | 'undetermined' | 'denied' | 'unsupported';
 
 // В Expo Go на Android push нет с SDK 53, а сам импорт expo-notifications там пишет предупреждение.
 // Поэтому модуль загружаем, только когда он нужен.
@@ -78,6 +81,56 @@ export async function registerForPush(): Promise<void> {
   }
 }
 
+/** Есть ли разрешение на уведомления. 'undetermined' — еще не спрашивали (или можно спросить снова). */
+export async function getPushStatus(): Promise<PushStatus> {
+  if (unsupportedReason() || !Notifications) return 'unsupported';
+  const { status, canAskAgain } = await Notifications.getPermissionsAsync();
+  if (status === 'granted') return 'granted';
+  return canAskAgain ? 'undetermined' : 'denied';
+}
+
+/**
+ * Статус разрешения и включение. Если система больше не покажет запрос (отказ на iOS),
+ * enable() открывает настройки приложения.
+ */
+export function usePushStatus(): { status: PushStatus | null; enable: () => Promise<void> } {
+  const [status, setStatus] = useState<PushStatus | null>(null);
+  const refresh = useCallback(() => {
+    getPushStatus()
+      .then(setStatus)
+      .catch(() => setStatus('unsupported'));
+  }, []);
+
+  useEffect(() => {
+    refresh();
+    // Пользователь мог включить уведомления в настройках телефона и вернуться.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh();
+    });
+    return () => sub.remove();
+  }, [refresh]);
+
+  const enable = useCallback(async () => {
+    if ((await getPushStatus()) === 'denied') {
+      await Linking.openSettings();
+      return;
+    }
+    await registerForPush();
+    refresh();
+  }, [refresh]);
+
+  return { status, enable };
+}
+
+/** Показывали ли объяснение перед системным запросом. Показываем один раз. */
+export function pushPromptSeen(): boolean {
+  return localStorage.getItem(PROMPT_KEY) === '1';
+}
+
+export function markPushPromptSeen(): void {
+  localStorage.setItem(PROMPT_KEY, '1');
+}
+
 /** Перед выходом из аккаунта: устройство больше не получает уведомления этого пользователя. */
 export async function unregisterPush(): Promise<void> {
   const token = localStorage.getItem(TOKEN_KEY);
@@ -97,7 +150,11 @@ export function usePushNotifications() {
   useEffect(() => {
     if (!Notifications) return;
     const api = Notifications;
-    registerForPush();
+    // Разрешение уже есть — обновляем токен молча. Без разрешения не спрашиваем сразу:
+    // сначала объясняем зачем (PushPrompt), иначе на iOS отказ будет окончательным.
+    getPushStatus()
+      .then((status) => (status === 'granted' ? registerForPush() : undefined))
+      .catch(() => {});
 
     function open(notification: NotificationsModule.Notification) {
       const url = notificationUrl(notification);

@@ -810,7 +810,8 @@ export type Database = {
         | "cancelled_by_client"
         | "cancelled_by_coach"
         | "attended"
-        | "no_show";
+        | "no_show"
+        | "cancelled_by_admin";
       coach_status: "pending" | "approved" | "rejected";
       notification_kind:
         | "booking_new"
@@ -964,6 +965,7 @@ export const Constants = {
         "cancelled_by_coach",
         "attended",
         "no_show",
+        "cancelled_by_admin",
       ],
       coach_status: ["pending", "approved", "rejected"],
       notification_kind: [

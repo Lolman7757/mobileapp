@@ -1,4 +1,4 @@
-import { TASHKENT_DISTRICTS, venueSchema, type VenueInput } from '@repo/shared';
+import { TASHKENT_DISTRICTS, venueSchema, type Venue, type VenueInput } from '@repo/shared';
 import * as Location from 'expo-location';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,16 +12,24 @@ import { Text } from './Text';
 import { TextField } from './TextField';
 import { colors, radius, spacing } from './theme';
 
-type Props = { onSave: (venue: VenueInput) => Promise<void>; saving: boolean };
+type Props = {
+  onSave: (venue: VenueInput) => Promise<void>;
+  saving: boolean;
+  /** Правка существующего места. Без него форма добавляет новое. */
+  initial?: Venue;
+  onCancel?: () => void;
+};
 
-/** Добавление места тренировки прямо в форме тренировки. */
-export function VenueForm({ onSave, saving }: Props) {
+/** Добавление или правка места тренировки. */
+export function VenueForm({ onSave, saving, initial, onCancel }: Props) {
   const { t } = useTranslation();
   const locale = currentLocale();
-  const [name, setName] = useState('');
-  const [address, setAddress] = useState('');
-  const [district, setDistrict] = useState<string | null>(null);
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [name, setName] = useState(initial?.name ?? '');
+  const [address, setAddress] = useState(initial?.address ?? '');
+  const [district, setDistrict] = useState<string | null>(initial?.district ?? null);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
+    initial?.lat != null && initial?.lng != null ? { lat: initial.lat, lng: initial.lng } : null,
+  );
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -83,6 +91,7 @@ export function VenueForm({ onSave, saving }: Props) {
       />
       {error ? <Text variant="error">{error}</Text> : null}
       <Button variant="secondary" title={t('venue.save')} onPress={save} loading={saving} />
+      {onCancel ? <Button variant="ghost" title={t('common.back')} onPress={onCancel} /> : null}
     </View>
   );
 }

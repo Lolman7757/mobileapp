@@ -7,7 +7,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { dayLabel, groupByDay } from '@/lib/dates';
 import { useSession } from '@/lib/session';
 import { useMyPastTrainings, useMyTrainings } from '@/lib/trainings-api';
-import { Banner, Button, ChoiceRow, Screen, Text, TrainingCard, colors, spacing } from '@/ui';
+import { Banner, Button, ChoiceRow, Screen, SupportButton, Text, TrainingCard, colors, spacing } from '@/ui';
 
 export function CoachHome() {
   const { t } = useTranslation();
@@ -102,6 +102,8 @@ function CoachStatus({ status, reason }: { status: string; reason: string | null
       <Banner tone="danger">
         <Text variant="label">{t('home.coachRejected')}</Text>
         <Text variant="muted">{t('home.coachRejectedHint', { reason: reason ?? '' })}</Text>
+        <Button variant="secondary" title={t('profile.editCoach')} onPress={() => router.push('/coach-edit')} />
+        <SupportButton />
       </Banner>
     );
   }
